@@ -1,8 +1,7 @@
 # Telegram DM draft — @DrZuler (NOT sent)
 
 Send only after: (1) joining https://t.me/litecoinvm, and (2) the ForgePact
-hub submission decision is made. Replace the website line with the GitHub
-Pages URL if the repo is pushed first; the interim URL expires 22 Dec 2026.
+hub submission decision is made.
 
 ---
 
@@ -20,7 +19,8 @@ dispute & split, reputation & NFT, wallet & faucet — each tied back to
 escrow, none presented as a separate product. All contracts
 source-verified, 21/21 live testnet tests passing.
 
-Try it: https://indigo-rose-g2v97.ship.place/
+Try it: https://ansharr24.github.io/forgepact/
+Code: https://github.com/ansharr24/forgepact
 Verified contract: https://explorer.testnet.liteforge.zeeve.net/address/0x8919da4cc9236db3a95c2f6c49ae6d001b7aa8b1?tab=contract
 
 One heads-up: earlier today I submitted a small test project (SapaDulu)

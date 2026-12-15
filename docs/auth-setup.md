@@ -24,12 +24,8 @@ identifiers; **never** put a client secret or email API key in the frontend.
    your support email. Scopes: only `openid`, `email`, `profile`.
 3. Create credentials → **OAuth client ID** → type **Web application**.
 4. Authorized JavaScript origins: add every origin the site is served
-   from, e.g. `https://indigo-rose-g2v97.ship.place` (interim, expires
-   22 Dec 2026) and the GitHub Pages origin once it exists. Add both in
-   one sitting so the setup does not need redoing when the site moves.
-   (Origins change when the interim host URL changes — it changed three
-   times on 15 Dec alone — so do GitHub Pages first if you can, then
-   create the Client IDs once against the permanent origin.)
+   from: `https://ansharr24.github.io` (the permanent GitHub Pages
+   origin; the app itself lives under the /forgepact/ path).
 5. Copy the Client ID (`…apps.googleusercontent.com`) into
    `GOOGLE_CLIENT_ID` in `frontend/src/lib/authConfig.ts`, rebuild, redeploy.
 

@@ -1213,3 +1213,19 @@ tidak ditampilkan sebagai produk utama; reviewer difokuskan ke satu alur:
 6. Nama ForgePact vs Forge Anvil, URL interim, repo publik, double
    submit: tetap keputusan/tap user; draf DM + draf submit sudah menyebut
    alur utama + hubungan modul pendukung.
+
+## Addendum 15 Des 2026 malam — repo publik + GitHub Pages
+
+- Repo publik: https://github.com/ansharr24/forgepact (branch `main`,
+  commit 5bdb863 + update URL permanen sesudahnya; bersih dari secret,
+  node_modules/dist/.secrets tidak ikut).
+- Website permanen: https://ansharr24.github.io/forgepact/ (GitHub
+  Pages, branch `gh-pages`, build frontend final, asset path relatif
+  untuk subpath /forgepact/). Terverifikasi terbuka dari luar: HTTP 200,
+  JS/CSS 200, alur Create → Fund → Deliver → Approve → Release tampil
+  di docs-entry. URL interim ship.page tidak lagi dipakai di README,
+  draf submit, draf DM Telegram, dan auth-setup (origin Google/X
+  Client ID sekarang https://ansharr24.github.io).
+- Sisa tap user: Telegram join + DM @DrZuler, keputusan submit
+  ForgePact, akun X @ForgePact, Google/X Client ID, backend kode
+  email, refill pool faucet berkala.

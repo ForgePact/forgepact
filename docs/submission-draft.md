@@ -1,12 +1,11 @@
 # Testnet Hub submission draft — ForgePact (NOT submitted)
 
 Prepared 15 Dec 2026. Submission waits for the user's decision plus their
-GitHub + Telegram steps. Do not submit without the user.
+Telegram step. Do not submit without the user.
 
 - **Name:** ForgePact
-- **Website:** https://indigo-rose-g2v97.ship.place/ (interim static host,
-  expires 22 Dec 2026 unless claimed; replace with GitHub Pages URL once
-  the repo is pushed — do not submit with an expiring URL if Pages is ready)
+- **Website:** https://ansharr24.github.io/forgepact/ (GitHub Pages, permanent)
+- **Repository:** https://github.com/ansharr24/forgepact
 - **Category:** DEFI (the hub categories seen in the ecosystem listing are
   INFRASTRUCTURE / DEFI / NFT / SOCIAL & GAMING / RWA & AI; if the form
   offers Payments or Utility, choose that instead — escrow is payments)

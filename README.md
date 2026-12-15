@@ -26,6 +26,8 @@ refunds after the deadline).
 
 | | |
 |---|---|
+| Website | https://ansharr24.github.io/forgepact/ |
+| Repository | https://github.com/ansharr24/forgepact |
 | Network | LitVM LiteForge Testnet |
 | Chain ID | 4441 |
 | Settlement asset | zkLTC (free from the [faucet](https://faucet.testnet.liteforge.zeeve.net/)) |
