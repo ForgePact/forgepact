@@ -38,9 +38,10 @@ states what the contract does and does not guarantee.
   long enough to actually inspect the work.
 - **Deadlines are mechanical.** A milestone delivered after its deadline can
   still be refunded if the buyer acts first. Agree on realistic deadlines.
-- **No dispute arbitration.** There is deliberately no third-party judge.
-  The review-period claim and deadline refund are the entire dispute system.
-  Parties who need subjective arbitration should not use this contract.
+- **No dispute arbitration in the core contract.** The review-period claim
+  and deadline refund are its entire dispute system. Parties who want a
+  judge use ForgeEscrow V2 with an arbiter both sides name up front; that
+  arbiter is trusted by construction and can decide either way.
 - **Key loss is final.** If a party loses their wallet key, their role in an
   agreement cannot be reassigned.
 - **Testnet asset.** zkLTC on LitVM LiteForge is free testnet currency with
@@ -57,3 +58,31 @@ wallets and asserts that illegal transitions revert. See
 
 Found an issue? Open a GitHub issue on this repository. Please do not test
 exploits against agreements you do not own.
+
+## Companion suite risks
+
+- **AMM / liquidity.** ForgeDEX is a constant-product AMM. Liquidity
+  providers bear impermanent loss and the risk that a paired token becomes
+  worthless. Swap quotes move with pool size; slippage protection is the
+  caller's setting. There is no admin, no fee switch, and no way to pause
+  a pool — including a malicious one.
+- **Launchpad tokens are unvetted.** Anyone can launch any token with any
+  name. A launchpad token can imitate a real project, have no liquidity,
+  or be abandoned by its creator, who keeps the unseeded supply and the
+  initial LP tokens and can remove that liquidity at any time (a "rug").
+  Nothing here is financial advice; testnet tokens have no value.
+- **ERC-20 escrow trusts the token.** ForgeEscrow V2 rejects
+  fee-on-transfer tokens at funding, but a malicious token contract can
+  still misbehave (freeze transfers, lie about balances). Only escrow
+  tokens you have inspected; source verification helps, it does not bless.
+- **Arbiter trust.** In ForgeEscrow V2 the named arbiter alone decides
+  disputed milestones. Choose someone both sides actually trust, or leave
+  the arbiter unset and rely on the claim/refund clocks.
+- **Invoice proxy.** ForgeInvoice acts as buyer of the escrow agreement it
+  creates and forwards approve/refund/withdraw to the payer. The seller
+  delivers and claims against the core escrow as usual.
+- **Retainer clocks.** Periods are mechanical timestamps; a cancelled
+  retainer refunds only not-yet-due periods, due periods stay claimable.
+- **Reputation is a formula, not a judgment.** It counts settled
+  milestones from public state. Wash agreements between your own wallets
+  can inflate it; treat it as a record, not a guarantee.

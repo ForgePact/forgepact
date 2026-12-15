@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import {
-  ArrowRight, CheckCircle2, Clock3, FileSignature, HandCoins, Lock,
-  ShieldCheck, Timer, Undo2, Wallet,
+  ArrowLeftRight, ArrowRight, Award, CheckCircle2, Clock3, Droplets,
+  FileSignature, FileText, Gavel, HandCoins, Lock, Menu, Repeat, Rocket,
+  ShieldCheck, Star, Timer, Undo2, Users, Wallet,
 } from 'lucide-react';
 import {
   Agreement, CHAIN, CONTRACT, explorerAddr, fetchAgreement, fetchStats,
@@ -377,6 +378,45 @@ export default function Landing({ go }: { go: (route: string) => void }) {
             </div>
           )}
         </div>
+      </section>
+
+      {/* The suite around the escrow */}
+      <section className="mx-auto max-w-6xl px-5 py-16">
+        <SectionTitle
+          kicker="One escrow, a full suite around it"
+          title="Escrow stays the core. The rest is in the menu."
+          body="ForgePact started as milestone escrow and that is still the product. Around it sits a companion suite on the same chain — open the menu (top right) to reach everything."
+        />
+        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {[
+            [ArrowLeftRight, 'Swap', 'ForgeDEX constant-product AMM. Trade zkLTC, Forge Token (FGE) and launchpad tokens with live quotes, price impact and slippage protection.', 'swap'],
+            [Droplets, 'Liquidity', 'Add LP to any pool and earn the 0.3% swap fee. LP positions are ERC-20 tokens you can withdraw any time.', 'liquidity'],
+            [Rocket, 'Launchpad', 'Launch a fixed-supply token and seed its first pool in one transaction, so it is tradeable immediately.', 'launchpad'],
+            [FileText, 'Invoices', 'Issue an on-chain invoice, share the payment link, and the payer funds a real escrow agreement.', 'invoice'],
+            [Users, 'Team splits + token escrow', 'Advanced escrow pays in any ERC-20 and divides a release across your team by percentage.', 'escrow-plus'],
+            [Gavel, 'Disputes with an arbiter', 'Name a neutral arbiter up front; if delivery is contested, they decide release or refund.', 'escrow-plus'],
+            [Repeat, 'Retainers', 'Recurring payments funded up front, claimed period by period, cancellable for future periods.', 'retainer'],
+            [Star, 'Reputation', 'A transparent score computed on-chain from completed agreements and paid milestones.', 'profile'],
+            [Award, 'Certificates', 'Mint an NFT proof-of-completion for settled agreements, metadata generated on-chain.', 'profile'],
+          ].map(([Icon, title, body, route]) => {
+            const I = Icon as typeof Menu;
+            return (
+              <button key={title as string} onClick={() => go(route as string)}
+                      className="card p-6 text-left transition hover:border-violet/40">
+                <I size={22} className="text-cyan" />
+                <h3 className="mt-4 font-display text-base font-semibold">{title as string}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-mist">{body as string}</p>
+                <span className="mt-3 inline-flex items-center gap-1 text-xs text-violet-soft">
+                  Open <ArrowRight size={12} />
+                </span>
+              </button>
+            );
+          })}
+        </div>
+        <p className="mt-6 flex items-center gap-2 text-sm text-mist">
+          <Menu size={15} className="text-violet-soft" />
+          Everything above also lives in the side menu — escrow keeps the main navigation.
+        </p>
       </section>
 
       {/* FAQ */}

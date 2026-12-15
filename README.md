@@ -11,8 +11,10 @@ cannot hold delivered work hostage (the seller claims after the review
 period), and a seller who never delivers cannot keep the money (the buyer
 refunds after the deadline).
 
-![ForgePact landing page](screenshot.png)
+![ForgePact documentation entry](screenshot-intro.png)
 ![ForgePact dashboard](screenshot-dashboard.png)
+![ForgePact swap](screenshot-swap.png)
+![ForgePact launchpad](screenshot-launchpad.png)
 
 ## Live deployment (testnet)
 
@@ -29,6 +31,51 @@ refunds after the deadline).
 | Explorer | https://explorer.testnet.liteforge.zeeve.net |
 
 Testnet software. Not audited. zkLTC on LiteForge has no monetary value.
+
+The public site opens on a documentation/intro page; the testnet
+application (dashboard, escrow, swap, launchpad, …) sits behind the
+**Launch App** button. Escrow keeps the main navigation; companion modules
+live in the side menu (hamburger, top right). Official X:
+[@ForgePact](https://x.com/ForgePact) — the username is one constant,
+`X_PROFILE` in `frontend/src/lib/chain.ts`; change it there and rebuild if
+the final handle differs.
+
+## The companion suite
+
+Escrow is the flagship. Around it, on the same chain, each contract
+source-verified on the explorer with its ABI in `deployments/`:
+
+| Module | Contract | ABI |
+|---|---|---|
+| ForgeEscrow V2 — ERC-20 escrow, team splits, arbiter disputes | [0x42aa2cc1520d2fd1e135b5190287b439f5f0205c](https://explorer.testnet.liteforge.zeeve.net/address/0x42aa2cc1520d2fd1e135b5190287b439f5f0205c?tab=contract) | ABI [`deployments/ForgeEscrowV2.abi.json`](deployments/ForgeEscrowV2.abi.json) |
+| ForgeDEX Router (AMM swaps + liquidity) | [0x98e754ed606a34012bbe4d1647eb02de44e5c882](https://explorer.testnet.liteforge.zeeve.net/address/0x98e754ed606a34012bbe4d1647eb02de44e5c882?tab=contract) | ABI [`deployments/ForgeRouter.abi.json`](deployments/ForgeRouter.abi.json) |
+| ForgeDEX Factory (pair registry) | [0xc8ba16f396f4811071d5c9803012175acfe46235](https://explorer.testnet.liteforge.zeeve.net/address/0xc8ba16f396f4811071d5c9803012175acfe46235?tab=contract) | ABI [`deployments/ForgeFactory.abi.json`](deployments/ForgeFactory.abi.json) |
+| ForgeLaunchpad (token launches + pool seeding) | [0x600aa9efe8897acebcb3b9967ca0c093f6368c53](https://explorer.testnet.liteforge.zeeve.net/address/0x600aa9efe8897acebcb3b9967ca0c093f6368c53?tab=contract) | ABI [`deployments/ForgeLaunchpad.abi.json`](deployments/ForgeLaunchpad.abi.json) |
+| Forge Token (FGE, fixed supply) | [0x52f3808b21729f85659ecc8024ebd1790078a52b](https://explorer.testnet.liteforge.zeeve.net/address/0x52f3808b21729f85659ecc8024ebd1790078a52b?tab=contract) | ABI [`deployments/ForgeToken.abi.json`](deployments/ForgeToken.abi.json) |
+| WzkLTC (wrapped native) | [0x281f2511e38f70b08e784264e4cf65373f87de7b](https://explorer.testnet.liteforge.zeeve.net/address/0x281f2511e38f70b08e784264e4cf65373f87de7b?tab=contract) | ABI [`deployments/WzkLTC.abi.json`](deployments/WzkLTC.abi.json) |
+| ForgeInvoice (payment links into escrow) | [0xa5d224ed7888a266aafc271422fd17097a4eb32a](https://explorer.testnet.liteforge.zeeve.net/address/0xa5d224ed7888a266aafc271422fd17097a4eb32a?tab=contract) | ABI [`deployments/ForgeInvoice.abi.json`](deployments/ForgeInvoice.abi.json) |
+| ForgeRetainer (recurring pay) | [0x08924511ae6bc1ff7b3a63314dc56d0accb9c32e](https://explorer.testnet.liteforge.zeeve.net/address/0x08924511ae6bc1ff7b3a63314dc56d0accb9c32e?tab=contract) | ABI [`deployments/ForgeRetainer.abi.json`](deployments/ForgeRetainer.abi.json) |
+| ForgeCertificate (ERC-721 completion proof) | [0x2ae5f120ef0472354ac411799edb05c37eb84f29](https://explorer.testnet.liteforge.zeeve.net/address/0x2ae5f120ef0472354ac411799edb05c37eb84f29?tab=contract) | ABI [`deployments/ForgeCertificate.abi.json`](deployments/ForgeCertificate.abi.json) |
+| ForgeReputation (on-chain score) | [0xf9ca6cb6c9184df83d775af1d475df1578d6f242](https://explorer.testnet.liteforge.zeeve.net/address/0xf9ca6cb6c9184df83d775af1d475df1578d6f242?tab=contract) | ABI [`deployments/ForgeReputation.abi.json`](deployments/ForgeReputation.abi.json) |
+
+- **DEX:** constant-product AMM (x·y=k), 0.3% fee to LPs, LP ERC-20 per
+  pair, slippage + deadline protection, multi-hop through WzkLTC.
+- **Launchpad:** anyone launches a fixed-supply ERC-20 and can seed its
+  first pool in the same transaction. No vetting — launched tokens are
+  unaudited and can be worthless.
+- **Advanced escrow:** pay in any ERC-20, split a release across a team by
+  basis points, optional neutral arbiter for disputes. The core escrow
+  contract above is unchanged.
+- **Invoice:** share `#/invoice/<id>`; paying creates and funds a real core
+  escrow agreement, payer rights forwarded through the invoice contract.
+- **Retainer:** funded up front, claimed per period, future periods
+  cancellable by the buyer.
+- **Reputation:** +25 completed as seller, +10 released milestone as
+  seller, −15 refunded as seller, +5 milestone paid as buyer, floored at 0,
+  computed live from escrow state.
+- **Certificates:** ERC-721 proof-of-completion for settled agreements,
+  metadata generated on-chain.
+
 
 ## How it works
 
@@ -54,6 +101,12 @@ deployer — can move escrowed funds outside these rules.
 ```
 contracts/ForgePact.sol   Milestone escrow contract (Solidity 0.8.26)
 contracts/ForgeFaucet.sol Faucet + daily check-in streaks
+contracts/ForgeDEX.sol    AMM factory + pair + router
+contracts/ForgeLaunchpad.sol Token launches + pool seeding
+contracts/ForgeEscrowV2.sol  ERC-20 escrow, team splits, arbiter disputes
+contracts/ForgeSuite.sol  Invoice, retainer, certificate NFT, reputation
+contracts/ForgeToken.sol  FGE reference ERC-20
+contracts/WzkLTC.sol      Wrapped zkLTC
 frontend/                 React + TypeScript + Vite + Tailwind + Ethers v6
 scripts/                  Compile, deploy, and screenshot helpers
 test/e2e_test.py          Live testnet lifecycle + access-control suite
@@ -93,6 +146,8 @@ it works on any static host without rewrite rules:
 npm install                 # installs solc 0.8.26 (package.json)
 node scripts/compile.js             # ForgePact  -> build.json
 node scripts/compile.js ForgeFaucet # ForgeFaucet -> build-forgefaucet.json
+node scripts/compile.js ForgeDEX    # any contracts/<Name>.sol -> build-<name>.json
+python3 scripts/verify_suite.py     # verify suite sources on the explorer
 ```
 
 Compiler settings are exactly what is verified on the explorer: Solidity
@@ -144,6 +199,13 @@ cancelled agreement, zero-address seller).
 Latest run: **29/30 assertions passed**; the one failure was a float-rounding
 bug in the test assertion itself (the on-chain value was exact), since fixed.
 Full transaction hashes are in `deployments/test-results.json`.
+
+`scripts/deploy_suite.py` deploys and live-tests the companion suite with
+real transactions: swaps both directions, add/remove liquidity, token
+launch + pool seeding + trade, split release, both dispute outcomes,
+invoice payment into escrow, retainer claim/cancel, certificate mint, and
+reputation movement. Results: `deployments/test-results-suite.json`,
+addresses: `deployments/suite.json`.
 
 ## Why LitVM
 

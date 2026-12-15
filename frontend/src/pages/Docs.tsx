@@ -1,4 +1,5 @@
 import { CHAIN, CONTRACT, explorerAddr, explorerTx } from '../lib/chain';
+import { SUITE } from '../lib/suite';
 import { SectionTitle } from '../components/ui';
 
 function Block({ title, children }: { title: string; children: React.ReactNode }) {
@@ -100,6 +101,33 @@ Agreement:  Created ──fund──▶ Active ──all settled──▶ Comple
             <li>Gas costs a fraction of a cent per transaction, so one claim covers creating and funding several demo agreements.</li>
             <li>If your balance is zero, the Create page detects it and links you straight back to the faucet.</li>
           </ol>
+        </Block>
+
+        <Block title="The companion suite">
+          <p>
+            Escrow is the core product. Around it, on the same chain and reachable
+            from the side menu, sit companion contracts — each verified on the
+            explorer, each without an owner:
+          </p>
+          <ul className="list-disc space-y-2 pl-5">
+            <li><strong className="text-fog">ForgeDEX</strong> — constant-product AMM (factory, pairs, router), 0.3% fee to LPs, LP tokens per pool. Router{' '}
+              <a className="num text-violet-soft hover:underline" href={explorerAddr(SUITE.router) + '?tab=contract'} target="_blank" rel="noreferrer">{SUITE.router.slice(0, 10)}…</a>.
+              Liquidity provision carries impermanent-loss risk.</li>
+            <li><strong className="text-fog">Forge Token (FGE)</strong> — fixed-supply reference ERC-20, and <strong className="text-fog">WzkLTC</strong>, the 1:1 wrapped native asset used in pairs.</li>
+            <li><strong className="text-fog">ForgeLaunchpad</strong> — permissionless fixed-supply token launches with optional same-transaction pool seeding. Launched tokens are unaudited and can be worthless or malicious; nothing is vetted.</li>
+            <li><strong className="text-fog">ForgeEscrow V2</strong> — advanced escrow: ERC-20 denomination, team split payments by basis points, optional arbiter dispute resolution. The original escrow contract is unchanged.</li>
+            <li><strong className="text-fog">ForgeInvoice</strong> — on-chain invoices with shareable payment links; payment creates and funds a core escrow agreement, payer rights forwarded through the invoice contract.</li>
+            <li><strong className="text-fog">ForgeRetainer</strong> — recurring payments funded up front, claimed per period, future periods cancellable by the buyer.</li>
+            <li><strong className="text-fog">ForgeCertificate</strong> — ERC-721 proof-of-completion for settled agreements, metadata on-chain.</li>
+            <li><strong className="text-fog">ForgeReputation</strong> — read-only score from live escrow state: +25 completed as seller, +10 released milestone as seller, −15 refunded as seller, +5 milestone paid as buyer, floored at 0.</li>
+          </ul>
+          <p>
+            All suite contracts were tested live on LiteForge with real
+            transactions (swaps both directions, add/remove liquidity, token
+            launch + trade, split release, both dispute outcomes, invoice
+            payment, retainer claim, certificate mint). Results and tx hashes
+            are in the repository (deployments/test-results-suite.json).
+          </p>
         </Block>
 
         <Block title="Why LitVM">

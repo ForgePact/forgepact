@@ -10,6 +10,10 @@ export const CHAIN = {
   symbol: 'zkLTC',
 };
 
+// Official X profile. The account is being created by the project owner;
+// if the final username differs, change this one constant and rebuild.
+export const X_PROFILE = 'https://x.com/ForgePact';
+
 export const CONTRACT = '0x8919da4cc9236db3a95c2f6c49ae6d001b7aa8b1';
 export const DEPLOY_BLOCK = 81470375;
 export const FAUCET = '0x2a6928a55187ae666e348fd60407465a1b3343cf';

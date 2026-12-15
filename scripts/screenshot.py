@@ -16,11 +16,14 @@ print(_box_shell(
     "curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8899/)"))
 
 shots = [
-    ("screenshot.png", "1440,1000", ""),
+    ("screenshot-intro.png", "1440,1000", ""),
+    ("screenshot.png", "1440,1000", "#/overview"),
     ("screenshot-dashboard.png", "1440,1000", "#/dashboard"),
-    ("screenshot-agreement.png", "1440,1100", "#/agreement/5"),
+    ("screenshot-swap.png", "1440,1000", "#/swap"),
+    ("screenshot-launchpad.png", "1440,1000", "#/launchpad"),
     ("screenshot-faucet.png", "1440,1000", "#/faucet"),
     ("screenshot-hp.png", "420,900", ""),
+    ("screenshot-hp-swap.png", "420,900", "#/swap"),
 ]
 for name, size, route in shots:
     out = _box_shell(

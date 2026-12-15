@@ -1,0 +1,152 @@
+{
+  "passed": 21,
+  "total": 21,
+  "results": [
+    {
+      "label": "DEX pair FGE/WzkLTC seeded pair=0xcc983a81fc6fb0c48c27093d151f10395e3eb5b4 reserves=(4000000000000000, 2000000000000000000000, 1797327959) lpBuyer=2828427124746189097",
+      "pass": true
+    },
+    {
+      "label": "swap zkLTC -> FGE +221.62943203289984 FGE",
+      "pass": true
+    },
+    {
+      "label": "swap FGE -> zkLTC delta=0.000237704657062797 zkLTC (incl gas)",
+      "pass": true
+    },
+    {
+      "label": "slippage protection reverts eth_call: {'code': 3, 'message': 'execution reverted: insufficient output (slippage)', 'data': '0x08",
+      "pass": true
+    },
+    {
+      "label": "add liquidity mints LP lp=132755376867835497",
+      "pass": true
+    },
+    {
+      "label": "remove liquidity burns LP lp 132755376867835497 -> 66377688433917749",
+      "pass": true
+    },
+    {
+      "label": "launchAndSeed creates token + pair token=0x4112988fc5518ac0aaaf0b427b3bbad2eb2ae271 pair=0xf8eeb8deb0d250ff21fe1a1a04eecfd83cc52d40",
+      "pass": true
+    },
+    {
+      "label": "plain launch + guided pair seeding token=0x42a13b6e04ce9b351798346c9108c8d051cf7b06 pair=0x022fc3b878e7a1a87478ccd6b2f2c3d23424b42f",
+      "pass": true
+    },
+    {
+      "label": "swap zkLTC -> launched token BAKE 13009.438475925363 BAKE",
+      "pass": true
+    },
+    {
+      "label": "token->token swap FGE -> WzkLTC -> BAKE +3966.95929019212 BAKE",
+      "pass": true
+    },
+    {
+      "label": "split release divides 70/30 seller=420.0 FGE illustrator=180.0 FGE",
+      "pass": true
+    },
+    {
+      "label": "launchpad-token escrow fund+release+withdraw agreement 1 settled in BAKE",
+      "pass": true
+    },
+    {
+      "label": "claim frozen during dispute eth_call: {'code': 3, 'message': 'execution reverted: milestone not delivered', 'data': '0x08c379a00",
+      "pass": true
+    },
+    {
+      "label": "arbiter release credits seller 0.001 zkLTC",
+      "pass": true
+    },
+    {
+      "label": "arbiter refund credits buyer 0.0005 zkLTC",
+      "pass": true
+    },
+    {
+      "label": "invoice paid into escrow agreement agreementId=8",
+      "pass": true
+    },
+    {
+      "label": "invoice approve + seller withdraw agreement 8 completed",
+      "pass": true
+    },
+    {
+      "label": "certificate NFT minted with on-chain metadata data:application/json;utf8,{\"name\":\"ForgePact Certificate #1\",\"description\":\"Proof of a settled milestone escrow agreeme",
+      "pass": true
+    },
+    {
+      "label": "retainer period claimed delta=0.00049954762 zkLTC (incl gas)",
+      "pass": true
+    },
+    {
+      "label": "retainer cancel refunds future periods 0.001 zkLTC",
+      "pass": true
+    },
+    {
+      "label": "reputation reflects completed work score 40 -> 75, released 3 -> 4",
+      "pass": true
+    }
+  ],
+  "txs": {
+    "deployForgeToken": "0x896b48864e2c9aa7e8d33e8035ffb26ca5548bee69e4389487e5444511302ff2",
+    "deployWzkLTC": "0xe5a3bb5b502eec66035be7e280211974ad701e1cd4396b289574fe143825ca0a",
+    "deployFactory": "0x74ff92c8f6e5e49e72a27da65888b6dfe76ef11f8fb23168011e785efc821458",
+    "deployRouter": "0xc0efe559c8e9bcac1d3cc16571637266020373a36427e3e7e50bc7b7eacda81c",
+    "deployLaunchpad": "0x9d0d96d080f1eb4fb3d7483103b7a39b2a32875fabd1888aa11dbfb85006ce82",
+    "deployEscrowV2": "0x0f1201766a0856588588f54efa38f24facf36c8cedc0da06c5d9dbd211e59b86",
+    "deployInvoice": "0x38e9df26c5c03fa1803e2566973a0e26fe11b1dc52a6e06bb33ac8be30760c3b",
+    "deployRetainer": "0xd09dd70341ca8ec2be3ad8e815a92e072ba5b369bb169d3572223681306f862c",
+    "deployCertificate": "0xd838e08dbc86c379a7b726303a47a0443eed479f66fc9346bc8682cb043b85dc",
+    "deployReputation": "0x50e62956a795916f50d471b5a5afe3b3be5541d6cc35727488819321803ca928",
+    "launchRoasteryToken": "0x7f4fa1368bc074743b48e4d13afa3ea9a7a897243475c7dc83c80d27f9e2b944",
+    "approveRouterROAST": "0xf2d7ab4cd8ab227020aa15c0350fe058705cde2a28aceeb0bacf1d557f90ef4f",
+    "seedLiquidityROAST": "0xef227dd89bbb5219353ef656deea287eff0e40f910e44d8814e36efa6f21b1dc",
+    "swapZkToBAKE": "0x4a23992ca0f594a5b8f6504939978bf2775050f8700cc10a37a3efd20edab02b",
+    "buyerApproveRouter2": "0x321a364d68444c25c0deb3f3a5711b511e6903790fe8d7b69cedb3814f764996",
+    "swapFGEToBAKE": "0x73d5e3a4952f29de74fb7944f800c9ba689bbf272314baa56a47b44014084307",
+    "v2CreateSplit": "0xf1500b17dfa6eb8e07e11bb388418786eae5387e41f1cfa35162775ca021a746",
+    "approveEscrowV2FGE": "0x80d647c049c642dbed44f9ea189a747541d1b4fdd4ddeed520ee83a55eb92c73",
+    "v2FundSplit": "0x77570ce5c15e683b4de364dede267678bd866af00738b0426926dfd674305715",
+    "v2DeliverSplit": "0x72b0ae283ac046f0b47343d1a82c6f8da574968b655f5063cb26c592dfb858d2",
+    "v2ApproveSplit": "0xc582729994c609d1ad72b284d1e98150661c5afd1c6d8780ec156f7a6639911e",
+    "v2WithdrawSplitSeller": "0x89333abe7bd328bec568f1481da6e89e929c5892e7b01d88fa4e9db8a6f647c6",
+    "v2WithdrawSplitArbiter": "0x7a0856f9df4e8267fceca0ec035662d2405f05aa2c3ecaf4f75f68b57d07a5e6",
+    "v2CreateBake": "0xcf7db0469b5a06fea45e121091e856c1f039f21edf5b8d7788379f1f149e7c1f",
+    "approveEscrowV2BAKE": "0x0f47cf41ff60c717e2a2230b3b6f3302571253e175ad3e283068aaeb860170d7",
+    "v2FundBake": "0x42afb0257a8b7ba88ea370ed2f5fd88deaf3aa268eb4305595d7d885e0c73fb7",
+    "v2DeliverBake": "0xc1eaebf575a57e9ec5caffdf42da2de324d7dbc1b6532f8df3e43822960967d4",
+    "v2ApproveBake": "0xa8c6231576869c4f26a300b53f241340611b0168d7adda36acf0f9d2cc6eb3cf",
+    "v2WithdrawBake": "0x6c480745a0aa673aa624aaed332b3f9e257d81dbe3ac7fba64341bd22da26c13",
+    "v2CreateDispute": "0x782135ff4c26d78170ec503bbe10d54c240bef371baf09fc87ee24c84f03519f",
+    "v2FundDispute": "0x6597ce28fc5af2f00b8b7e2038f9765e2a914b70b6f55f38f62329d4eb5eaef3",
+    "v2DeliverDispute": "0xa52a9e4513113c9768944a41e9ba0334b21a41e40a9c78fdd35330f5b9217702",
+    "v2OpenDispute": "0x2e50e2ed8a20b3a80e4f02bf605359b9290f8d0e6e382e496d5a7c8f03d4b221",
+    "v2ResolveRelease": "0x94e1c36448a73bba081f31eec6d622bb9295a5e971aba93c9ba0fcbc48e3e4f5",
+    "v2WithdrawNative": "0x894cf5a11fd4a43ed114c7c16771d88713f6eace0a8a54fa0891da6e30bf4a6a",
+    "v2CreateDispute2": "0x3b828ec6525fc370aad507ac6a6d632ef759d01474d43a9c0523c6ed76d99520",
+    "v2FundDispute2": "0x1503c004bff069bd5d88f620198ab64ad1d10131630b12a23a5226df7d5efa44",
+    "v2DeliverDispute2": "0xfeb8c2d3eaedcd039055e6354a5345214a4bcc9c7664f99930766127859bf223",
+    "v2OpenDispute2": "0x627e66c92b42cf2874ad93f1f186283374e5b66d512e9e9192142f7558efd4ce",
+    "v2ResolveRefund": "0xe236f9659e6e53062da3469490b81b6985291b584e5fa81b04cdb2d67e3accc2",
+    "v2WithdrawRefund": "0xc1e3357c8c26845c0ce49795ba6cc9bfa8280a9e62f8a95f3be01586199e8091",
+    "invoiceCreate": "0x354523fa388635f6dcfb4f7cbb3c951fc901c5a772209fcc5b6dc6f908b8d122",
+    "invoicePay": "0x3998c57035930ed79a10db204cfd02ae0236fe43d35e6b779a8c2a1f9f2f55d9",
+    "invoiceDeliver": "0xb2937dc7c7e91a599e73826a3cb3d7aff868e88581647e5f4290dedcf48c9df0",
+    "invoiceApprove": "0xffaf8c92f1dddc25f0b061b4002e751ad5dda13ad058ca906638f992c8d3747a",
+    "invoiceSellerWithdraw": "0x9bccb4409ad05b22f15c625a833c171c5ea45979ac41f5791ad2af56111ff635",
+    "certificateMint": "0x34c25cdd3fd78aab55b479031edd31d5775b86253b76b0bf98f6de8c26aee12d",
+    "retainerCreate": "0xf3fd4ca5c2c15a1b8605debc7526928215bad582309180c0b92d742d184dc871",
+    "retainerClaim": "0x73e800f0925af3341d763a9d406353e113686b06c5d4e59f3e8cfa8fc0bd6478",
+    "retainerCancel": "0x2f0af516ca5b42137accd91db04eb14a819acd5727baa5a547b7a95e451c6446",
+    "retainerWithdraw": "0x72ce532afce1eb39d054ce8a38dbbfa33bb2de34c6ff65b3610dd227c8c1b65a",
+    "approveRouterFGE": "0xc155b6e0abc171e5123148bee7dbec89ec70ff3c35090c30d8344080d5efaa07",
+    "seedLiquidityFGE": "0xb282109ff4775b376d214341fc3a380db7ea3971f82149b36ffd2c7fb0a6d7ed",
+    "swapZkToFGE": "0x3f227fe101fefa546c473a697a12bb5a50fd2fc7a6752e0c2fab08aa739a0d25",
+    "sellerApproveRouter": "0xf2a44110bf852439811fba80a3a518d4d05743c7889c0f4267a8af3440620794",
+    "swapFGEToZk": "0xe8040fd39c3e2f0879b37994207885315c1ad0dfad2bf424c77d6ffe1d73581f",
+    "sellerAddLiquidity": "0x5a1e2b8c3faa7c7b6026e5d4290243ed3a0f1d06ad0bd67877404e8cde110bbc",
+    "approveLP": "0xd35da0e5438206cec80e6a65118d666012fe1a8c872d9eb12f56e1667cabd932",
+    "sellerRemoveLiquidity": "0x1ed5aa7ed374c3fba70388b3ce8f0077e0260ca0d2584f97dd82eace69ff70c2",
+    "launchBakeryCoin": "0x4f2bba5ac59afc9fa28c188ddcd359780a9642836b58df8532a18a1a615bbfd0"
+  }
+}

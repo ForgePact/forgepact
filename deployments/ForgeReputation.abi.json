@@ -1,0 +1,80 @@
+[
+  {
+    "inputs": [
+      {
+        "internalType": "address",
+        "name": "_escrow",
+        "type": "address"
+      }
+    ],
+    "stateMutability": "nonpayable",
+    "type": "constructor"
+  },
+  {
+    "inputs": [],
+    "name": "escrow",
+    "outputs": [
+      {
+        "internalType": "contract IForgePact",
+        "name": "",
+        "type": "address"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "address",
+        "name": "user",
+        "type": "address"
+      }
+    ],
+    "name": "score",
+    "outputs": [
+      {
+        "internalType": "uint256",
+        "name": "reputation",
+        "type": "uint256"
+      },
+      {
+        "internalType": "uint256",
+        "name": "completedAsSeller",
+        "type": "uint256"
+      },
+      {
+        "internalType": "uint256",
+        "name": "releasedAsSeller",
+        "type": "uint256"
+      },
+      {
+        "internalType": "uint256",
+        "name": "refundedAsSeller",
+        "type": "uint256"
+      },
+      {
+        "internalType": "uint256",
+        "name": "releasedAsBuyer",
+        "type": "uint256"
+      },
+      {
+        "internalType": "uint256",
+        "name": "agreementsAsBuyer",
+        "type": "uint256"
+      },
+      {
+        "internalType": "uint256",
+        "name": "agreementsAsSeller",
+        "type": "uint256"
+      },
+      {
+        "internalType": "uint256",
+        "name": "volumeAsSeller",
+        "type": "uint256"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  }
+]

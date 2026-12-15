@@ -655,3 +655,80 @@ terverifikasi:
    `docs/submission-draft.md` (kategori DEFI, atau Payments/Utility bila
    form menyediakan; catatan double-submit SapaDulu untuk DM @DrZuler).
    Belum submit — menunggu keputusan user + GitHub/Telegram dari user.
+
+---
+
+## 10. EKSPANSI SUITE 15 DES SORE (DEX + launchpad + fitur escrow)
+
+User memerintahkan ForgePact dikembangkan jadi suite lengkap, dengan
+escrow tetap produk utama. Semua modul nyata, terdeploy chain 4441,
+source terverifikasi di explorer (15/15 termasuk pair + token launch),
+teruji live 21/21 assertion (`deployments/test-results-suite.json`),
+alamat lengkap di `deployments/suite.json`, ABI di `deployments/*.abi.json`.
+
+### Kontrak baru (semua verified, solc 0.8.26, optimizer 200, viaIR, Shanghai)
+
+| Modul | Alamat |
+|---|---|
+| ForgeToken (FGE) | 0x52f3808b21729f85659ecc8024ebd1790078a52b |
+| WzkLTC | 0x281f2511e38f70b08e784264e4cf65373f87de7b |
+| ForgeFactory | 0xc8ba16f396f4811071d5c9803012175acfe46235 |
+| ForgeRouter | 0x98e754ed606a34012bbe4d1647eb02de44e5c882 |
+| ForgeLaunchpad | 0x600aa9efe8897acebcb3b9967ca0c093f6368c53 |
+| ForgeEscrowV2 | 0x42aa2cc1520d2fd1e135b5190287b439f5f0205c |
+| ForgeInvoice | 0xa5d224ed7888a266aafc271422fd17097a4eb32a |
+| ForgeRetainer | 0x08924511ae6bc1ff7b3a63314dc56d0accb9c32e |
+| ForgeCertificate | 0x2ae5f120ef0472354ac411799edb05c37eb84f29 |
+| ForgeReputation | 0xf9ca6cb6c9184df83d775af1d475df1578d6f242 |
+
+Pair: FGE/WzkLTC 0xcc983a81fc6fb0c48c27093d151f10395e3eb5b4,
+BAKE/WzkLTC 0xf8eeb8deb0d250ff21fe1a1a04eecfd83cc52d40,
+ROAST/WzkLTC 0x022fc3b878e7a1a87478ccd6b2f2c3d23424b42f.
+Token launch: BAKE 0x4112988fc5518ac0aaaf0b427b3bbad2eb2ae271 (Bakery Coin,
+seeded saat launch), ROAST 0x42a13b6e04ce9b351798346c9108c8d051cf7b06
+(Roastery Token, pair dibuat langkah terpandu). Keduanya berlabel testnet.
+
+### Yang terbukti live (tx hash di deployments/suite.json)
+
+Swap zkLTC→FGE dan FGE→zkLTC, slippage revert, add+remove liquidity,
+launchAndSeed + swap token launch, swap token→token multi-hop
+(FGE→WzkLTC→BAKE), escrow ERC-20 dengan split 70/30 terbagi persis
+(420/180 FGE), escrow token launchpad (BAKE), dispute dua arah (arbiter
+release + refund, claim beku selama dispute), invoice dibayar masuk
+escrow agreement #8 lalu approve+withdraw, sertifikat NFT #1 ter-mint
+dengan metadata on-chain, retainer claim 1 periode + cancel refund,
+reputasi seller naik 40 → 75. EscrowV2: 4 agreement, 1 aktif, 3 milestone
+selesai, 2 dispute dibuka+diselesaikan. Pool faucet tidak disentuh
+(tetap 0,01 zkLTC). Modal suite: klaim faucet resmi wallet seller
+0,05 zkLTC hari ini, 0,02 dipindah ke wallet buyer untuk likuiditas/tes;
+seed pool FGE 0,004 zkLTC + 2.000 FGE, BAKE 0,002, ROAST 0,001.
+
+### UX: docs-entry + menu garis tiga + X
+
+- URL publik membuka halaman dokumentasi/intro (sidebar docs, escrow
+  sebagai produk utama, cara kerja, get started, suite, keamanan, daftar
+  kontrak terverifikasi, FAQ) dengan tombol **Launch App** ke aplikasi.
+- Di aplikasi, escrow memegang navigasi utama (Dashboard, Create, My
+  agreements, Activity); Swap, Add LP/Liquidity, Launchpad, Advanced
+  escrow, Invoice, Retainer, Faucet, Profile/Reputasi, Docs ada di drawer
+  hamburger/profil sisi kanan, enak di HP + desktop.
+- Footer + bawah drawer: ikon X → https://x.com/ForgePact (tab baru).
+  Akun X dibuat user nanti; username satu konstanta `X_PROFILE` di
+  `frontend/src/lib/chain.ts` — ganti di situ lalu rebuild bila beda.
+
+### URL publik
+
+Deploy ulang menghasilkan URL baru karena hosting anonim ship.page tidak
+mendukung update in-place di plan gratis:
+https://cyclic-piano-tw5nt.ship.place/ (kedaluwarsa 22 Des 2026 kecuali
+di-claim; URL lama tin-piano-flh8h tetap hidup sampai kedaluwarsanya tapi
+isinya versi sebelum suite). Hosting permanen tetap GitHub Pages setelah
+user beresin GitHub. Jangan submit dengan URL kedaluwarsa bila Pages siap.
+
+### Limitasi jujur tambahan
+
+AMM impermanent loss; token launchpad tidak divetting dan bisa rug
+(creator pegang sisa supply + LP awal); escrow ERC-20 percaya pada token
+(fee-on-transfer ditolak saat funding); arbiter dipercaya penuh oleh
+desain; reputasi bisa diinflasi wash agreement; semua aktivitas masih
+wallet sendiri, belum ada pengguna luar. Detail: SECURITY.md.
