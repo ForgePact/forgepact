@@ -6,7 +6,8 @@ import {
 } from 'lucide-react';
 import { CHAIN, CONTRACT, X_PROFILE, explorerAddr, fmtZk, shortAddr } from './lib/chain';
 import { useWallet, WalletProvider } from './lib/wallet';
-import { ConnectButton, Logo } from './components/ui';
+import { Avatar, ConnectButton, Logo, XIcon } from './components/ui';
+import AuthModal from './components/AuthModal';
 import Landing from './pages/Landing';
 import Intro from './pages/Intro';
 import Dashboard from './pages/Dashboard';
@@ -65,14 +66,6 @@ const DRAWER_SECTIONS: {
   },
 ];
 
-export function XIcon({ size = 16 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden>
-      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-    </svg>
-  );
-}
-
 function parseRoute(): string {
   return window.location.hash.replace(/^#\/?/, '') || 'home';
 }
@@ -112,19 +105,19 @@ function Drawer({ open, route, go, close }: {
           {w.address ? (
             <button className="flex w-full items-center gap-3 text-left"
                     onClick={() => { go('profile'); close(); }}>
-              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-violet/20 text-violet-soft">
-                <User size={18} />
-              </span>
+              <Avatar size={40} />
               <span className="min-w-0">
-                <span className="block truncate num text-sm font-semibold">{shortAddr(w.address)}</span>
+                <span className="block truncate text-sm font-semibold">
+                  {w.profile.nickname.trim() || <span className="num">{shortAddr(w.address)}</span>}
+                </span>
                 <span className="block text-xs text-mist num">
                   {w.balance !== null ? `${fmtZk(w.balance)} zkLTC` : '…'} · {w.chainOk ? 'LiteForge' : 'wrong network'}
                 </span>
               </span>
             </button>
           ) : (
-            <button className="btn-primary w-full" onClick={w.connect} disabled={w.connecting}>
-              <Wallet size={15} /> Connect wallet
+            <button className="btn-primary w-full" onClick={w.connect}>
+              <Wallet size={15} /> Sign in / Connect
             </button>
           )}
           {w.error && <p className="mt-2 text-xs text-rose">{w.error}</p>}
@@ -233,6 +226,7 @@ export default function App() {
           </nav>
         </header>
 
+        <AuthModal />
         <Drawer open={drawerOpen} route={route} go={go} close={() => setDrawerOpen(false)} />
 
         <main className="flex-1">

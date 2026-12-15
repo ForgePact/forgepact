@@ -1,6 +1,15 @@
-import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import React, {
+  createContext, useCallback, useContext, useEffect, useRef, useState,
+} from 'react';
 import { ethers } from 'ethers';
 import { ABI, CHAIN, CONTRACT, FAUCET, FAUCET_ABI, readProvider } from './chain';
+import {
+  Profile, createEmbeddedWallet, decryptSeed, emptyProfile, encryptSeed,
+  forgetKeystore, loadKeystore, loadProfile, saveKeystore, saveProfile,
+  walletFromSeed,
+} from './account';
+
+export type WalletMode = 'injected' | 'embedded' | null;
 
 type WalletState = {
   address: string | null;
@@ -8,13 +17,31 @@ type WalletState = {
   chainOk: boolean;
   connecting: boolean;
   error: string | null;
-  connect: () => Promise<void>;
+  mode: WalletMode;
+  profile: Profile;
+  updateProfile: (p: Profile) => void;
+  /** Opens the sign-in sheet (Gmail / embedded wallet / extension / X). */
+  connect: () => void;
+  authOpen: boolean;
+  setAuthOpen: (open: boolean) => void;
+  connectInjected: () => Promise<void>;
   disconnect: () => void;
   switchChain: () => Promise<void>;
   signerContract: () => Promise<ethers.Contract>;
   faucetContract: () => Promise<ethers.Contract>;
   contractFor: (address: string, abi: string[]) => Promise<ethers.Contract>;
   refreshBalance: () => Promise<void>;
+  // Embedded wallet
+  hasEmbedded: boolean;
+  embeddedAddress: string | null;
+  locked: boolean;
+  createEmbedded: () => { seed: string; address: string };
+  activateEmbedded: (seed: string, password: string) => Promise<string>;
+  unlockEmbedded: (password: string) => Promise<string>;
+  importSeed: (seed: string, password: string) => Promise<string>;
+  revealSeed: (password: string) => Promise<string>;
+  lockEmbedded: () => void;
+  forgetEmbedded: () => void;
 };
 
 const Ctx = createContext<WalletState>(null as unknown as WalletState);
@@ -24,12 +51,20 @@ declare global {
   interface Window { ethereum?: ethers.Eip1193Provider & { on?: (e: string, f: (...a: unknown[]) => void) => void } }
 }
 
+const AUTO_LOCK_MS = 15 * 60 * 1000;
+
 export function WalletProvider({ children }: { children: React.ReactNode }) {
   const [address, setAddress] = useState<string | null>(null);
   const [balance, setBalance] = useState<bigint | null>(null);
   const [chainOk, setChainOk] = useState(false);
   const [connecting, setConnecting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [mode, setMode] = useState<WalletMode>(null);
+  const [authOpen, setAuthOpen] = useState(false);
+  const [profile, setProfileState] = useState<Profile>(emptyProfile());
+  const [keystore, setKeystore] = useState(loadKeystore);
+  const embeddedKey = useRef<string | null>(null); // private key, memory only
+  const lockTimer = useRef<number | undefined>(undefined);
 
   const refreshBalance = useCallback(async () => {
     if (!address) return;
@@ -37,6 +72,12 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
   }, [address]);
 
   useEffect(() => { refreshBalance(); }, [refreshBalance]);
+  useEffect(() => { setProfileState(loadProfile(address)); }, [address]);
+
+  const updateProfile = useCallback((p: Profile) => {
+    setProfileState(p);
+    if (address) saveProfile(address, p);
+  }, [address]);
 
   const checkChain = useCallback(async () => {
     if (!window.ethereum) return false;
@@ -47,6 +88,7 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const switchChain = useCallback(async () => {
+    if (mode === 'embedded') { setChainOk(true); return; }
     if (!window.ethereum) return;
     try {
       await window.ethereum.request({
@@ -71,13 +113,12 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
       }
     }
     await checkChain();
-  }, [checkChain]);
+  }, [checkChain, mode]);
 
-  const connect = useCallback(async () => {
+  const connectInjected = useCallback(async () => {
     setError(null);
     if (!window.ethereum) {
-      setError('No EVM wallet found. Install MetaMask or Rabby, then reload.');
-      return;
+      throw new Error('No EVM wallet found. Install MetaMask or Rabby, or use a ForgePact account below.');
     }
     setConnecting(true);
     try {
@@ -85,59 +126,151 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
         method: 'eth_requestAccounts',
       })) as string[];
       if (accounts.length === 0) throw new Error('No account returned by wallet.');
+      embeddedKey.current = null;
+      setMode('injected');
       setAddress(ethers.getAddress(accounts[0]));
       const ok = await checkChain();
       if (!ok) await switchChain();
     } catch (e: unknown) {
       const msg = (e as { message?: string }).message ?? 'Connection failed.';
-      setError(msg.includes('rejected') ? 'Connection request rejected in wallet.' : msg);
+      const friendly = msg.includes('rejected') ? 'Connection request rejected in wallet.' : msg;
+      setError(friendly);
+      throw new Error(friendly);
     } finally {
       setConnecting(false);
     }
   }, [checkChain, switchChain]);
 
+  const lockEmbedded = useCallback(() => {
+    embeddedKey.current = null;
+    window.clearTimeout(lockTimer.current);
+    if (mode === 'embedded') {
+      setAddress(null);
+      setBalance(null);
+      setChainOk(false);
+      setMode(null);
+    }
+  }, [mode]);
+
+  const armAutoLock = useCallback(() => {
+    window.clearTimeout(lockTimer.current);
+    lockTimer.current = window.setTimeout(() => {
+      // Auto-lock after inactivity: drop the key and the session.
+      embeddedKey.current = null;
+      setAddress(null);
+      setBalance(null);
+      setChainOk(false);
+      setMode(null);
+    }, AUTO_LOCK_MS);
+  }, []);
+
+  const activateWithKey = useCallback((addr: string, privateKey: string) => {
+    embeddedKey.current = privateKey;
+    setMode('embedded');
+    setAddress(ethers.getAddress(addr));
+    setChainOk(true); // embedded wallet always talks to LiteForge RPC directly
+    setError(null);
+    armAutoLock();
+  }, [armAutoLock]);
+
+  const createEmbedded = useCallback(() => createEmbeddedWallet(), []);
+
+  const activateEmbedded = useCallback(async (seed: string, password: string) => {
+    const { address: addr, privateKey } = walletFromSeed(seed);
+    const ks = await encryptSeed(seed.trim().toLowerCase().replace(/\s+/g, ' '), password, addr);
+    saveKeystore(ks);
+    setKeystore(ks);
+    activateWithKey(addr, privateKey);
+    return addr;
+  }, [activateWithKey]);
+
+  const unlockEmbedded = useCallback(async (password: string) => {
+    const ks = loadKeystore();
+    if (!ks) throw new Error('No ForgePact account on this device yet.');
+    let seed: string;
+    try {
+      seed = await decryptSeed(ks, password);
+    } catch {
+      throw new Error('Wrong password for this device wallet.');
+    }
+    const { address: addr, privateKey } = walletFromSeed(seed);
+    activateWithKey(addr, privateKey);
+    return addr;
+  }, [activateWithKey]);
+
+  const importSeed = useCallback(async (seed: string, password: string) => {
+    return activateEmbedded(seed, password);
+  }, [activateEmbedded]);
+
+  const revealSeed = useCallback(async (password: string) => {
+    const ks = loadKeystore();
+    if (!ks) throw new Error('No ForgePact account on this device.');
+    try {
+      return await decryptSeed(ks, password);
+    } catch {
+      throw new Error('Wrong password.');
+    }
+  }, []);
+
+  const forgetEmbedded = useCallback(() => {
+    forgetKeystore();
+    setKeystore(null);
+    lockEmbedded();
+  }, [lockEmbedded]);
+
   const disconnect = useCallback(() => {
+    if (mode === 'embedded') lockEmbedded();
     setAddress(null);
     setBalance(null);
     setChainOk(false);
-  }, []);
+    setMode(null);
+  }, [mode, lockEmbedded]);
 
   useEffect(() => {
     if (!window.ethereum?.on) return;
     const onAccounts = (...args: unknown[]) => {
+      if (mode !== 'injected') return;
       const accounts = args[0] as string[];
       setAddress(accounts.length ? ethers.getAddress(accounts[0]) : null);
     };
-    const onChain = () => { checkChain(); };
+    const onChain = () => { if (mode === 'injected') checkChain(); };
     window.ethereum.on('accountsChanged', onAccounts);
     window.ethereum.on('chainChanged', onChain);
-  }, [checkChain]);
+  }, [checkChain, mode]);
 
-  const signerContract = useCallback(async () => {
+  const getSigner = useCallback(async (): Promise<ethers.Signer> => {
+    if (mode === 'embedded') {
+      if (!embeddedKey.current) {
+        setAuthOpen(true);
+        throw new Error('Your ForgePact account is locked. Unlock it to sign.');
+      }
+      armAutoLock();
+      return new ethers.Wallet(embeddedKey.current, readProvider);
+    }
     if (!window.ethereum) throw new Error('No wallet connected.');
     const provider = new ethers.BrowserProvider(window.ethereum);
-    const signer = await provider.getSigner();
-    return new ethers.Contract(CONTRACT, ABI, signer);
-  }, []);
+    return provider.getSigner();
+  }, [mode, armAutoLock]);
 
-  const faucetContract = useCallback(async () => {
-    if (!window.ethereum) throw new Error('No wallet connected.');
-    const provider = new ethers.BrowserProvider(window.ethereum);
-    const signer = await provider.getSigner();
-    return new ethers.Contract(FAUCET, FAUCET_ABI, signer);
-  }, []);
-
-  const contractFor = useCallback(async (address: string, abi: string[]) => {
-    if (!window.ethereum) throw new Error('No wallet connected.');
-    const provider = new ethers.BrowserProvider(window.ethereum);
-    const signer = await provider.getSigner();
-    return new ethers.Contract(address, abi, signer);
-  }, []);
+  const signerContract = useCallback(async () =>
+    new ethers.Contract(CONTRACT, ABI, await getSigner()), [getSigner]);
+  const faucetContract = useCallback(async () =>
+    new ethers.Contract(FAUCET, FAUCET_ABI, await getSigner()), [getSigner]);
+  const contractFor = useCallback(async (addr: string, abi: string[]) =>
+    new ethers.Contract(addr, abi, await getSigner()), [getSigner]);
 
   return (
     <Ctx.Provider value={{
-      address, balance, chainOk, connecting, error,
-      connect, disconnect, switchChain, signerContract, faucetContract, contractFor, refreshBalance,
+      address, balance, chainOk, connecting, error, mode, profile, updateProfile,
+      connect: () => setAuthOpen(true),
+      authOpen, setAuthOpen,
+      connectInjected, disconnect, switchChain,
+      signerContract, faucetContract, contractFor, refreshBalance,
+      hasEmbedded: !!keystore,
+      embeddedAddress: keystore?.address ?? null,
+      locked: !!keystore && mode !== 'embedded',
+      createEmbedded, activateEmbedded, unlockEmbedded, importSeed,
+      revealSeed, lockEmbedded, forgetEmbedded,
     }}>
       {children}
     </Ctx.Provider>

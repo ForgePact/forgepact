@@ -40,6 +40,31 @@ live in the side menu (hamburger, top right). Official X:
 `X_PROFILE` in `frontend/src/lib/chain.ts`; change it there and rebuild if
 the final handle differs.
 
+## Accounts: Gmail login, embedded wallet, profile, X
+
+Sign-in options: MetaMask/Rabby, or a **ForgePact account** — an embedded
+wallet created in the browser, seed phrase encrypted with the user's
+password (PBKDF2-HMAC-SHA256 210k iterations → AES-256-GCM), stored only
+in that browser, auto-lock after 15 minutes. Creation forces a seed-phrase
+backup (write it down, confirm three words, optional encrypted backup
+file); import/restore from seed is supported. The seed never leaves the
+browser — there is no ForgePact server.
+
+**Edit Profile** (nickname, photo, connected X + Gmail) is stored locally
+per wallet address with JSON export/import; it is not on-chain and not
+public. X linking today is manual (post a unique code, paste the link) and
+labelled as such; Gmail is stored with an honest
+"not yet Google-verified" status until the owner configures OAuth.
+
+Optional owner-configured integrations — real Google sign-in, X OAuth,
+and X + email-verification-code login (needs a tiny backend; a static
+site cannot send email) — have ready integration points in
+`frontend/src/lib/authConfig.ts` and exact setup steps + the email-code
+API contract in [docs/auth-setup.md](docs/auth-setup.md). Nothing is faked
+while they are unconfigured.
+
+![ForgePact profile](screenshot-profile.png)
+
 ## The companion suite
 
 Escrow is the flagship. Around it, on the same chain, each contract

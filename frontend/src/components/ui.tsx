@@ -22,13 +22,40 @@ export function Logo({ size = 34 }: { size?: number }) {
   );
 }
 
+export function XIcon({ size = 16 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+    </svg>
+  );
+}
+
+export function Avatar({ size = 36 }: { size?: number }) {
+  const w = useWallet();
+  if (w.profile.avatar) {
+    return (
+      <img src={w.profile.avatar} alt="" width={size} height={size}
+           className="rounded-full border border-line object-cover"
+           style={{ width: size, height: size }} />
+    );
+  }
+  const letter = (w.profile.nickname.trim()[0] ?? 'F').toUpperCase();
+  return (
+    <span className="flex items-center justify-center rounded-full bg-violet/20 font-display font-bold text-violet-soft"
+          style={{ width: size, height: size, fontSize: size * 0.42 }} aria-hidden>
+      {letter}
+    </span>
+  );
+}
+
 export function ConnectButton() {
   const w = useWallet();
   if (!w.address) {
     return (
-      <button className="btn-primary" onClick={w.connect} disabled={w.connecting}>
-        {w.connecting ? <Loader2 size={16} className="animate-spin" /> : <Wallet size={16} />}
-        Connect wallet
+      <button className="btn-primary" onClick={w.connect}>
+        <Wallet size={16} />
+        <span className="hidden sm:inline">Sign in</span>
+        <span className="sm:hidden">Login</span>
       </button>
     );
   }
@@ -39,14 +66,18 @@ export function ConnectButton() {
           <AlertTriangle size={15} /> Wrong network — switch
         </button>
       )}
-      <div className="chip !py-2" title={w.address}>
-        <span className={`h-2 w-2 rounded-full ${w.chainOk ? 'bg-cyan animate-pulseDot' : 'bg-amber'}`} />
-        <span className="num">{shortAddr(w.address)}</span>
+      <button className="chip !py-1.5" title={w.address}
+              onClick={() => { window.location.hash = '/profile'; }}>
+        <Avatar size={22} />
+        <span className="max-w-[110px] truncate">
+          {w.profile.nickname.trim() || <span className="num">{shortAddr(w.address)}</span>}
+        </span>
         {w.balance !== null && (
-          <span className="text-mist num">{fmtZk(w.balance)} zkLTC</span>
+          <span className="hidden text-mist num md:inline">{fmtZk(w.balance)} zkLTC</span>
         )}
-      </div>
-      <button className="btn-ghost !px-2.5" onClick={w.disconnect} title="Disconnect">
+      </button>
+      <button className="btn-ghost !px-2.5" onClick={w.disconnect}
+              title={w.mode === 'embedded' ? 'Lock account' : 'Disconnect'}>
         <X size={15} />
       </button>
     </div>

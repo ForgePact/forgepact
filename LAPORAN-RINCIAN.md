@@ -732,3 +732,77 @@ AMM impermanent loss; token launchpad tidak divetting dan bisa rug
 (fee-on-transfer ditolak saat funding); arbiter dipercaya penuh oleh
 desain; reputasi bisa diinflasi wash agreement; semua aktivitas masih
 wallet sendiri, belum ada pengguna luar. Detail: SECURITY.md.
+
+---
+
+## 11. AKUN: LOGIN GMAIL + EMBEDDED WALLET + EDIT PROFILE + CONNECT X/GMAIL (15 Des malam)
+
+User memerintahkan login Gmail (wallet otomatis + backup seed phrase),
+menu Edit Profile (nickname + foto, connect X, connect Gmail), dan login
+X dengan kode verifikasi email. Yang dibangun dan teruji:
+
+### Jalan penuh sekarang (tanpa setup tambahan)
+- **Sign-in sheet** di semua tombol connect: Login dengan Gmail, Connect
+  wallet (MetaMask/Rabby tetap), Login pakai X + kode email, buat wallet
+  baru, import seed, unlock akun perangkat.
+- **Embedded wallet**: dibuat lokal di browser, seed terenkripsi password
+  user (PBKDF2-HMAC-SHA256 210k iterasi → AES-256-GCM), hanya di
+  localStorage browser itu, auto-lock 15 menit, lock/logout, lupakan
+  perangkat. Signer embedded dipakai semua fitur (escrow, swap, launchpad,
+  invoice, retainer, faucet) lewat abstraksi signer yang sama.
+- **Backup seed phrase wajib**: tampil sekali + peringatan keras, checkbox
+  paham risiko, konfirmasi 3 kata acak, opsi unduh file backup terenkripsi,
+  import/restore dari seed, lihat seed lagi dengan password di Keamanan
+  Akun. Seed tidak pernah dikirim ke server/log/repo/screenshot.
+- **Edit Profile**: nickname + foto profil (upload, crop tengah persegi,
+  resize ≤256px), tampil di header/drawer/halaman profil; ekspor/impor
+  profil JSON. Profil lokal per alamat wallet, bukan on-chain, tidak
+  terlihat pengunjung lain — dinyatakan di UI.
+- **Connect X**: manual dengan kode unik `FORGEPACT-XXXXXX` di bio/post +
+  link bukti, status jujur "terhubung (manual)", bukan bukti kriptografis.
+- **Connect Gmail**: alamat tersimpan di profil, status jujur "belum
+  terverifikasi Google" sampai OAuth dikonfigurasi.
+
+### Menunggu kredensial/backend user (titik integrasi siap)
+Detail + langkah persis: `docs/auth-setup.md`. Konstanta di
+`frontend/src/lib/authConfig.ts`.
+1. **Google Client ID** (gratis, ~5 menit di Google Cloud Console) →
+   tombol Google resmi aktif, email berstatus terverifikasi Google.
+   Catatan jujur: decode ID token di browser; verifikasi server-side
+   disarankan sebelum menggantungkan hal bernilai pada email.
+2. **X Client ID** (developer.x.com, free tier) → X OAuth PKCE.
+3. **Backend kode email** untuk login X + kode 6 digit: situs statis tidak
+   bisa mengirim email. Kontrak API siap (`POST /request-code`,
+   `POST /verify-code`, kode hash, kedaluwarsa 10 menit, maks 5 percobaan,
+   rate limit, respons tidak membocorkan akun terdaftar) + syarat backend
+   memegang pemetaan X↔Gmail↔wallet. UI menyatakan belum aktif; tidak ada
+   kode pura-pura terkirim. Setelah kode terverifikasi pun wallet tetap
+   unlock lokal dengan password — kode email tidak membawa seed.
+
+### Bukti tes
+- Unit crypto: seed roundtrip, password salah ditolak, import seed alamat
+  sama, seed invalid ditolak, profil roundtrip, keystore tanpa kata seed.
+- E2E browser (Chrome Box, dist lokal): **20/20 PASS** — docs entry, sheet
+  sign-in, opsi Gmail/X, pemberitahuan OAuth jujur, buat wallet via alur
+  Gmail, backup + konfirmasi kata, keystore terenkripsi, edit profile,
+  nickname, kode X + label manual, upload foto, lock, password salah
+  ditolak, unlock, lalu **transaksi nyata dari embedded wallet**:
+  daily check-in ForgeFaucet terkonfirmasi
+  https://explorer.testnet.liteforge.zeeve.net/tx/0xd59c1cd5d439647f36b07370b23b24efdf600f22b24fafad970e68dff5181fc9
+  (wallet tes 0x73d360F88a32cEDf6bD4BB2979C2540dA6552172, didanai 0,0015
+  zkLTC dari wallet proyek, tx 0x1e13e691…; pool faucet tidak disentuh).
+- Screenshot: screenshot-profile.png, screenshot-faucet-embedded.png
+  (tanpa seed/kode terlihat).
+
+### URL publik baru
+Deploy ulang ship.page (URL berubah lagi, kedaluwarsa 22 Des 2026):
+https://equal-purple-aduf1.ship.place/ — index + JS 200 terverifikasi dari
+luar. Token claim tersimpan di ~/workspace/.secrets/ (tidak di repo).
+Hosting permanen tetap GitHub Pages (bagian user).
+
+### Risiko jujur tambahan
+Embedded wallet = risiko perangkat/browser (malware, ekstensi jahat, XSS,
+komputer bersama); testnet only, jangan dana mainnet besar. Lupa password
++ hilang seed = akun hilang permanen, ForgePact tidak bisa memulihkan.
+Profil lokal tidak publik; nickname/foto orang lain tidak terlihat.
+Detail: SECURITY.md bagian "Accounts, embedded wallet, and profile risks".

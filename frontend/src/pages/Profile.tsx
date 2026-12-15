@@ -8,7 +8,8 @@ import {
 } from '../lib/chain';
 import { TxState, friendlyError, useWallet } from '../lib/wallet';
 import { AgreementCard } from '../components/AgreementCard';
-import { Empty, Loading, Stat, TxBanner } from '../components/ui';
+import { Avatar, Empty, Loading, Stat, TxBanner } from '../components/ui';
+import ProfileEdit from '../components/ProfileEdit';
 
 export default function Profile({ go }: { go: (r: string) => void }) {
   const w = useWallet();
@@ -57,10 +58,10 @@ export default function Profile({ go }: { go: (r: string) => void }) {
       <div className="mx-auto max-w-4xl px-5 py-10">
         <h1 className="font-display text-3xl font-bold tracking-tight">Profile</h1>
         <div className="mt-8">
-          <Empty title="Connect your wallet"
-                 body="Your profile is your on-chain record: agreements, earnings, and withdrawable balance."
-                 action={<button className="btn-primary" onClick={w.connect} disabled={w.connecting}>
-                   <Wallet size={15} /> Connect wallet</button>} />
+          <Empty title="Sign in"
+                 body="Login dengan Gmail, buat akun ForgePact, atau connect MetaMask/Rabby. Profil, reputasi, dan saldo kamu tampil di sini."
+                 action={<button className="btn-primary" onClick={w.connect}>
+                   <Wallet size={15} /> Sign in / Connect</button>} />
         </div>
       </div>
     );
@@ -93,11 +94,25 @@ export default function Profile({ go }: { go: (r: string) => void }) {
 
   return (
     <div className="mx-auto max-w-4xl px-5 py-10">
-      <h1 className="font-display text-3xl font-bold tracking-tight">Profile</h1>
-      <a className="num mt-2 inline-flex items-center gap-1.5 break-all text-sm text-violet-soft hover:underline"
+      <div className="flex items-center gap-4">
+        <Avatar size={56} />
+        <div>
+          <h1 className="font-display text-3xl font-bold tracking-tight">
+            {w.profile.nickname.trim() || 'Profile'}
+          </h1>
+          <span className="chip mt-1">
+            {w.mode === 'embedded' ? 'Akun ForgePact (embedded)' : 'Wallet extension'}
+            {w.profile.gmail && <> · {w.profile.gmail.email}</>}
+            {w.profile.x && <> · @{w.profile.x.handle}</>}
+          </span>
+        </div>
+      </div>
+      <a className="num mt-3 inline-flex items-center gap-1.5 break-all text-sm text-violet-soft hover:underline"
          href={explorerAddr(w.address)} target="_blank" rel="noreferrer">
         {w.address} <ExternalLink size={13} />
       </a>
+
+      <ProfileEdit />
 
       <div className="card mt-8 flex flex-wrap items-center justify-between gap-4 !border-cyan/30 p-6">
         <div>

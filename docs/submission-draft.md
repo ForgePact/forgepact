@@ -4,7 +4,7 @@ Prepared 15 Dec 2026. Submission waits for the user's decision plus their
 GitHub + Telegram steps. Do not submit without the user.
 
 - **Name:** ForgePact
-- **Website:** https://cyclic-piano-tw5nt.ship.place/ (interim static host,
+- **Website:** https://equal-purple-aduf1.ship.place/ (interim static host,
   expires 22 Dec 2026 unless claimed; replace with GitHub Pages URL once
   the repo is pushed — do not submit with an expiring URL if Pages is ready)
 - **Category:** DEFI (the hub categories seen in the ecosystem listing are
@@ -19,7 +19,10 @@ GitHub + Telegram steps. Do not submit without the user.
   escrow, invoice payment links, retainers, on-chain reputation,
   completion-certificate NFTs, and a zkLTC faucet with daily check-in
   streaks so new users can start with zero balance. The site opens on
-  documentation; the app is behind Launch App.
+  documentation; the app is behind Launch App. Sign in with MetaMask/Rabby
+  or a built-in ForgePact account (embedded wallet with seed-phrase
+  backup, edit profile with nickname/photo, connect X + Gmail) — no
+  extension needed to try escrow, swap, or the faucet.
 - **Deployed:** yes — escrow 0x8919da4cc9236db3a95c2f6c49ae6d001b7aa8b1,
   faucet 0x2a6928a55187ae666e348fd60407465a1b3343cf, plus the suite
   (DEX router 0x98e754ed606a34012bbe4d1647eb02de44e5c882, launchpad

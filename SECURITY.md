@@ -86,3 +86,25 @@ exploits against agreements you do not own.
 - **Reputation is a formula, not a judgment.** It counts settled
   milestones from public state. Wash agreements between your own wallets
   can inflate it; treat it as a record, not a guarantee.
+
+## Accounts, embedded wallet, and profile risks
+
+- **Embedded wallet.** The ForgePact account is a browser wallet: the seed
+  phrase is encrypted with the user's password (PBKDF2-HMAC-SHA256, 210k
+  iterations, AES-256-GCM) and stored only in that browser's localStorage.
+  It is never transmitted anywhere. Its risk is therefore device/browser
+  risk: malware, a malicious extension, XSS, or a shared computer can
+  compromise it in ways a hardware wallet or MetaMask would resist.
+  Auto-lock after 15 minutes of inactivity. Testnet only — do not use it
+  for large mainnet funds.
+- **Seed backup is the only recovery.** ForgePact cannot reset passwords
+  or recover accounts. Losing both the device and the seed backup loses
+  the account permanently. Anyone asking for a seed phrase is scamming.
+- **Profile data is local.** Nickname, photo, and connected X/Gmail status
+  are stored in the browser per wallet address, not on-chain and not
+  visible to other visitors. Manual X linking (posting a code) is an
+  attestation aid, not cryptographic proof, and is labelled "manual".
+  Gmail addresses are labelled unverified until Google OAuth is configured
+  by the owner (see docs/auth-setup.md); email-code login stays inactive
+  until an owner-run backend exists. The UI never claims a verification
+  or an email that did not happen.

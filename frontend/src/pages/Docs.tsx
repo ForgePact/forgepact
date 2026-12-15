@@ -76,6 +76,16 @@ export default function Docs() {
           </ol>
         </Block>
 
+        <Block title="Accounts: Gmail, X, and your seed phrase">
+          <ul className="list-disc space-y-2 pl-5">
+            <li><strong className="text-fog">Sign in your way.</strong> MetaMask/Rabby, or a ForgePact account: a wallet created in your browser, locked with your password (PBKDF2 + AES-256-GCM), auto-locking after 15 minutes. No extension needed to escrow, swap, or claim the faucet.</li>
+            <li><strong className="text-fog">Seed phrase = the account.</strong> Backup is forced at creation: write the 12 words on paper, confirm three of them, optionally download an encrypted backup file. ForgePact has no server and never receives your seed. Anyone asking for it is scamming.</li>
+            <li><strong className="text-fog">Edit profile.</strong> Nickname, photo, connected X and Gmail live in Edit Profile. They are stored locally in your browser, bound to your wallet — not on-chain, not visible to other visitors — and exportable as JSON.</li>
+            <li><strong className="text-fog">Honest statuses.</strong> Until the project owner configures Google/X OAuth client IDs and an email-code backend, the UI labels Gmail as not yet Google-verified, X linking as manual (post a code, paste the link), and X + email-code login as not yet active. Nothing is faked. Setup steps live in docs/auth-setup.md in the repository.</li>
+            <li><strong className="text-fog">Embedded wallet risk.</strong> A browser wallet inherits browser/device risk. Testnet only; keep large mainnet funds in MetaMask/Rabby or a hardware wallet.</li>
+          </ul>
+        </Block>
+
         <Block title="Verify it yourself">
           <ul className="list-disc space-y-2 pl-5">
             <li>Verified contract source + ABI:{' '}
