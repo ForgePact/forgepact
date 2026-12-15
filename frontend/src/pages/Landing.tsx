@@ -71,6 +71,7 @@ const FAQ = [
 
 export default function Landing({ go }: { go: (route: string) => void }) {
   const w = useWallet();
+  const [lang, setLang] = useState<'en' | 'id'>('en');
   const [stats, setStats] = useState<Stats | null>(null);
   const [latest, setLatest] = useState<Agreement | null>(null);
   useEffect(() => {
@@ -176,7 +177,10 @@ export default function Landing({ go }: { go: (route: string) => void }) {
             <a className="text-violet-soft hover:underline num" href={explorerAddr(CONTRACT)} target="_blank" rel="noreferrer">
               {CONTRACT.slice(0, 10)}…{CONTRACT.slice(-6)}
             </a>{' '}
-            — not marketing numbers.
+            — not marketing numbers. Source code is{' '}
+            <a className="text-violet-soft hover:underline" href={explorerAddr(CONTRACT) + '?tab=contract'} target="_blank" rel="noreferrer">
+              verified on the explorer
+            </a>.
           </p>
         </div>
       </section>
@@ -266,6 +270,112 @@ export default function Landing({ go }: { go: (route: string) => void }) {
               <a className="btn-ghost" href={explorerAddr(CONTRACT)} target="_blank" rel="noreferrer">View contract</a>
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* Try it in 60 seconds */}
+      <section className="mx-auto max-w-6xl px-5 py-16">
+        <SectionTitle
+          kicker="Try it in 60 seconds"
+          title="No signup. Testnet money. Real contract."
+          body="Everything runs against the live LiteForge deployment. You need a wallet and a minute."
+        />
+        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {[
+            ['1 · Connect', 'MetaMask or Rabby. The app adds the LitVM LiteForge network (chain 4441) for you.'],
+            ['2 · Get zkLTC', 'Free from the official faucet — 0.05 zkLTC every 24 hours, no card, no purchase.'],
+            ['3 · Create + fund', 'Pick a seller address, split the job into milestones, review the confirmation summary, lock the total.'],
+            ['4 · Watch it settle', 'Deliver, approve, claim, or refund — every step is a transaction you can open in the explorer.'],
+          ].map(([t, b]) => (
+            <div key={t} className="card p-6">
+              <h3 className="font-display text-base font-semibold">{t}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-mist">{b}</p>
+            </div>
+          ))}
+        </div>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <button className="btn-primary !px-6 !py-3" onClick={() => go('create')}>
+            Create a demo agreement <ArrowRight size={16} />
+          </button>
+          <a className="btn-ghost !px-6 !py-3" href={CHAIN.faucet} target="_blank" rel="noreferrer">
+            Get free zkLTC from the faucet
+          </a>
+          {latest && (
+            <button className="btn-ghost !px-6 !py-3" onClick={() => go(`agreement/${latest.id}`)}>
+              Open a live agreement
+            </button>
+          )}
+        </div>
+        {w.address && w.balance !== null && w.balance === 0n && (
+          <p className="mt-4 text-sm text-amber">
+            Your wallet balance is 0 zkLTC — grab free testnet zkLTC from the faucet above before creating an agreement. Gas on LiteForge costs a fraction of a cent.
+          </p>
+        )}
+      </section>
+
+      {/* Security model */}
+      <section className="border-y border-line bg-navy/50">
+        <div className="mx-auto max-w-6xl px-5 py-16">
+          <SectionTitle
+            kicker="Security model"
+            title="Mechanical rules, nobody in the middle"
+            body="ForgePact's guarantees come from the contract code, which is verified on the explorer so anyone can read exactly what they are funding."
+          />
+          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {[
+              ['No owner, no admin', 'No pause switch, no upgrade path, no privileged withdrawal. The deployer has exactly the same power as you: none.'],
+              ['Pull payment', 'Released and refunded funds collect in a withdrawable balance. A receiver that rejects transfers cannot block anyone else.'],
+              ['Exact funding only', 'The buyer locks precisely the milestone total. Partial funding is impossible, so the seller verifies the full amount before starting.'],
+              ['Claim after review', 'Delivered work cannot be held hostage. If the buyer stays silent past the review period, the seller claims directly.'],
+              ['Refund after deadline', 'Undelivered milestones refund to the buyer after their deadline. Delivered milestones can never be clawed back.'],
+              ['Tested on live testnet', '29 of 30 assertions pass in a two-wallet live suite covering approve, claim, refund, cancel, and every illegal transition reverting.'],
+            ].map(([t, b]) => (
+              <div key={t} className="card p-6">
+                <ShieldCheck size={20} className="text-cyan" />
+                <h3 className="mt-3 font-display text-base font-semibold">{t}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-mist">{b}</p>
+              </div>
+            ))}
+          </div>
+          <p className="mt-6 text-sm text-mist">
+            Read the verified source:{' '}
+            <a className="text-violet-soft hover:underline num break-all" href={explorerAddr(CONTRACT) + '?tab=contract'} target="_blank" rel="noreferrer">
+              {CONTRACT}
+            </a>{' '}
+            · Full model and limits in the{' '}
+            <button className="text-violet-soft hover:underline" onClick={() => go('docs')}>documentation</button>.
+            Not audited — testnet software.
+          </p>
+        </div>
+      </section>
+
+      {/* Ringkasan Bahasa Indonesia */}
+      <section className="mx-auto max-w-6xl px-5 py-16">
+        <div className="card p-8">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <h3 className="font-display text-xl font-bold">
+              {lang === 'id' ? 'Ringkasan singkat' : 'The short version'}
+            </h3>
+            <div className="flex overflow-hidden rounded-lg border border-line text-sm">
+              <button className={lang === 'en' ? 'bg-violet px-3 py-1.5 font-semibold' : 'px-3 py-1.5 text-mist'}
+                      onClick={() => setLang('en')}>EN</button>
+              <button className={lang === 'id' ? 'bg-violet px-3 py-1.5 font-semibold' : 'px-3 py-1.5 text-mist'}
+                      onClick={() => setLang('id')}>ID</button>
+            </div>
+          </div>
+          {lang === 'id' ? (
+            <div className="mt-4 space-y-3 text-sm leading-relaxed text-mist">
+              <p>ForgePact adalah escrow milestone untuk kerja freelance di LitVM. Klien mengunci pembayaran penuh di smart contract, freelancer menyerahkan hasil tahap demi tahap, dan tiap milestone yang disetujui langsung merilis bayarannya.</p>
+              <p>Klien diam setelah hasil diserahkan? Freelancer bisa claim sendiri setelah masa review lewat. Freelancer tidak menyerahkan hasil sampai deadline? Klien bisa refund. Kontraknya tidak punya owner atau admin — tidak ada yang bisa memindahkan dana di luar aturan yang disepakati.</p>
+              <p>Coba gratis di testnet: sambungkan MetaMask/Rabby, ambil zkLTC gratis dari faucet resmi, buat agreement demo, dan lihat sendiri transaksinya di explorer.</p>
+            </div>
+          ) : (
+            <div className="mt-4 space-y-3 text-sm leading-relaxed text-mist">
+              <p>ForgePact is milestone escrow for freelance work on LitVM. The client locks the full payment in a smart contract, the freelancer delivers stage by stage, and each approved milestone releases its payment immediately.</p>
+              <p>Client goes silent after delivery? The freelancer claims directly once the review period passes. No delivery by the deadline? The client refunds. The contract has no owner and no admin — nobody can move funds outside the agreed rules.</p>
+              <p>Try it free on testnet: connect MetaMask or Rabby, get free zkLTC from the official faucet, create a demo agreement, and watch the transactions land in the explorer.</p>
+            </div>
+          )}
         </div>
       </section>
 

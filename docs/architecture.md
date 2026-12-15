@@ -13,6 +13,25 @@ is read from the contract or its event log over the public LitVM RPC.
   Agreement: `Created → Active → Completed | Closed`, or `Cancelled` before
   funding. `Completed` means every milestone was paid; `Closed` means all
   settled with at least one refund.
+
+```mermaid
+stateDiagram-v2
+    [*] --> Created: createAgreement
+    Created --> Active: fundAgreement (exact total)
+    Created --> Cancelled: cancelAgreement (buyer, pre-funding)
+    Active --> Completed: all milestones released
+    Active --> Closed: all settled, at least one refunded
+    state Milestone {
+        [*] --> Pending
+        Pending --> Delivered: markDelivered (seller)
+        Delivered --> Released: approveMilestone (buyer)
+        Delivered --> Released: claimMilestone (seller, after review)
+        Pending --> Refunded: refundMilestone (buyer, after deadline)
+    }
+```
+
+There is no transition from `Delivered` to `Refunded`, and no owner/admin
+function anywhere in the contract.
 - **Money flow.** `fundAgreement` locks the exact total. Approval, claim,
   and refund credit a `withdrawable` balance (pull payment); `withdraw`
   pays it out with checks-effects-interactions and a reentrancy guard.

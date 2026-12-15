@@ -21,7 +21,9 @@ refunds after the deadline).
 | Network | LitVM LiteForge Testnet |
 | Chain ID | 4441 |
 | Settlement asset | zkLTC (free from the [faucet](https://faucet.testnet.liteforge.zeeve.net/)) |
-| Contract | [`0x8919da4cc9236db3a95c2f6c49ae6d001b7aa8b1`](https://explorer.testnet.liteforge.zeeve.net/address/0x8919da4cc9236db3a95c2f6c49ae6d001b7aa8b1) |
+| Contract | [`0x8919da4cc9236db3a95c2f6c49ae6d001b7aa8b1`](https://explorer.testnet.liteforge.zeeve.net/address/0x8919da4cc9236db3a95c2f6c49ae6d001b7aa8b1?tab=contract) — **source verified** on the explorer (Solidity v0.8.26, optimizer 200 runs, viaIR, Shanghai) |
+| ABI | [`deployments/ForgePact.abi.json`](deployments/ForgePact.abi.json) |
+| Faucet + check-in | [`0x2a6928a55187ae666e348fd60407465a1b3343cf`](https://explorer.testnet.liteforge.zeeve.net/address/0x2a6928a55187ae666e348fd60407465a1b3343cf?tab=contract) — **source verified**, ABI in [`deployments/ForgeFaucet.abi.json`](deployments/ForgeFaucet.abi.json) |
 | Deploy tx | [`0xee5ccdb2…a4442`](https://explorer.testnet.liteforge.zeeve.net/tx/0xee5ccdb21e8480f70482669687c62de7d6661a77b2b427fdcdd96b0cc49a4442) |
 | RPC | `https://rpc.testnet.liteforge.zeeve.net/` |
 | Explorer | https://explorer.testnet.liteforge.zeeve.net |
@@ -51,6 +53,7 @@ deployer — can move escrowed funds outside these rules.
 
 ```
 contracts/ForgePact.sol   Milestone escrow contract (Solidity 0.8.26)
+contracts/ForgeFaucet.sol Faucet + daily check-in streaks
 frontend/                 React + TypeScript + Vite + Tailwind + Ethers v6
 scripts/                  Compile, deploy, and screenshot helpers
 test/e2e_test.py          Live testnet lifecycle + access-control suite
@@ -87,12 +90,47 @@ it works on any static host without rewrite rules:
 ## Compile and deploy the contract
 
 ```bash
-node scripts/compile.js     # solc-js, viaIR, writes build.json
+npm install                 # installs solc 0.8.26 (package.json)
+node scripts/compile.js             # ForgePact  -> build.json
+node scripts/compile.js ForgeFaucet # ForgeFaucet -> build-forgefaucet.json
 ```
+
+Compiler settings are exactly what is verified on the explorer: Solidity
+0.8.26, optimizer 200 runs, `viaIR`, Shanghai EVM. Recompiling reproduces
+the deployed bytecode byte for byte.
 
 Deployment and tests sign locally and broadcast to the LiteForge RPC; the
 deployer key is read from an environment-provided file path, never hardcoded.
 See `scripts/deploy.py` and `.env.example`.
+
+## Faucet and daily check-in
+
+New users should not stop at an empty wallet. The companion `ForgeFaucet`
+contract ([`0x2a6928a55187ae666e348fd60407465a1b3343cf`](https://explorer.testnet.liteforge.zeeve.net/address/0x2a6928a55187ae666e348fd60407465a1b3343cf?tab=contract),
+source verified on the explorer) runs
+two mechanics inside the web app:
+
+- **Faucet:** claim **0.01 zkLTC once per 24 hours** per address.
+- **Daily check-in:** check in once a day, earn 10 points per check-in;
+  a **7-day streak pays a 0.1 zkLTC bonus**, then the streak resets and
+  starts again at day 1. A "day" is a rolling window: the next check-in
+  unlocks 20 hours after the previous one, and the streak survives if you
+  check in within 48 hours. Miss that window and the streak resets.
+
+The pool is funded by the project and refilled from the
+[official LiteForge faucet](https://faucet.testnet.liteforge.zeeve.net/);
+anyone may top it up, and there is no owner withdrawal — pool funds can
+only leave through the claim rules. The pool is small (testnet funds are
+limited), the app shows its live balance, and claims revert honestly when
+it cannot cover them. Per-address cooldowns cannot stop multi-wallet
+claims; that Sybil limit is accepted for a testnet faucet.
+
+## Security
+
+Full model, assumptions, and limitations: [SECURITY.md](SECURITY.md).
+Architecture and state machine: [docs/architecture.md](docs/architecture.md).
+Not audited. Delivery is a seller claim, not proof of quality; deadlines
+are mechanical; testnet zkLTC has no monetary value.
 
 ## Tests
 

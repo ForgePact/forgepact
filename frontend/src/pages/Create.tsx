@@ -23,6 +23,8 @@ export default function Create({ go }: { go: (r: string) => void }) {
   const [fundNow, setFundNow] = useState(true);
   const [tx, setTx] = useState<TxState>({ phase: 'idle' });
   const [formError, setFormError] = useState<string | null>(null);
+  const [showConfirm, setShowConfirm] = useState(false);
+  const [agreed, setAgreed] = useState(false);
   const busy = tx.phase === 'signing' || tx.phase === 'pending';
 
   const total = useMemo(() => {
@@ -35,31 +37,41 @@ export default function Create({ go }: { go: (r: string) => void }) {
   const update = (i: number, patch: Partial<MilestoneInput>) =>
     setMilestones((ms) => ms.map((m, j) => (j === i ? { ...m, ...patch } : m)));
 
-  async function submit() {
+  function validate(): boolean {
     setFormError(null);
-    if (!w.address) { setFormError('Connect your wallet first.'); return; }
-    if (!ethers.isAddress(seller)) { setFormError('Seller address is not a valid EVM address.'); return; }
+    if (!w.address) { setFormError('Connect your wallet first.'); return false; }
+    if (!ethers.isAddress(seller)) { setFormError('Seller address is not a valid EVM address.'); return false; }
     if (seller.toLowerCase() === w.address.toLowerCase()) {
-      setFormError('Seller must be a different wallet than yours.'); return;
+      setFormError('Seller must be a different wallet than yours.'); return false;
     }
-    if (!title.trim()) { setFormError('Give the agreement a title.'); return; }
+    if (!title.trim()) { setFormError('Give the agreement a title.'); return false; }
     for (const [i, m] of milestones.entries()) {
-      if (!m.title.trim()) { setFormError(`Milestone ${i + 1} needs a title.`); return; }
+      if (!m.title.trim()) { setFormError(`Milestone ${i + 1} needs a title.`); return false; }
       const amt = Number(m.amount);
-      if (!amt || amt <= 0) { setFormError(`Milestone ${i + 1} amount must be above zero.`); return; }
+      if (!amt || amt <= 0) { setFormError(`Milestone ${i + 1} amount must be above zero.`); return false; }
       if (new Date(m.deadline).getTime() <= Date.now()) {
-        setFormError(`Milestone ${i + 1} deadline must be in the future.`); return;
+        setFormError(`Milestone ${i + 1} deadline must be in the future.`); return false;
       }
       const review = Number(m.review);
       if (!review || review < 1 || review > 2160) {
-        setFormError(`Milestone ${i + 1} review period must be 1–2160 hours.`); return;
+        setFormError(`Milestone ${i + 1} review period must be 1–2160 hours.`); return false;
       }
     }
     if (fundNow && w.balance !== null && w.balance < total) {
-      setFormError(`Your balance (${fmtZk(w.balance)} zkLTC) does not cover the total plus gas. Get testnet zkLTC from the faucet first.`);
-      return;
+      setFormError(`Your balance (${fmtZk(w.balance)} zkLTC) does not cover the total plus gas. Get free testnet zkLTC from the faucet first — link below.`);
+      return false;
     }
+    return true;
+  }
 
+  function submit() {
+    if (!validate()) return;
+    if (fundNow) { setAgreed(false); setShowConfirm(true); return; }
+    execute();
+  }
+
+  async function execute() {
+    setShowConfirm(false);
     try {
       const contract = await w.signerContract();
       setTx({ phase: 'signing', label: 'Creating agreement' });
@@ -224,6 +236,67 @@ export default function Create({ go }: { go: (r: string) => void }) {
           {formError && <p className="mt-3 text-sm text-rose">{formError}</p>}
         </div>
       </div>
+
+      {w.address && w.balance !== null && w.balance < total && (
+        <div className="card mt-5 border-amber/40 p-6">
+          <div className="font-display font-semibold">Not enough zkLTC yet — get it free</div>
+          <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm leading-relaxed text-mist">
+            <li>Open the official LiteForge faucet and paste your wallet address.</li>
+            <li>Claim 0.05 zkLTC (free, once every 24 hours — no card, no purchase).</li>
+            <li>Come back here; your balance updates automatically. Gas per transaction is a fraction of a cent.</li>
+          </ol>
+          <a className="btn-primary mt-4 inline-flex" href={CHAIN.faucet} target="_blank" rel="noreferrer">
+            Open the official faucet
+          </a>
+        </div>
+      )}
+
+      {showConfirm && (
+        <div className="card mt-5 border-violet/50 p-6">
+          <h2 className="font-display text-xl font-bold">Confirm before you fund</h2>
+          <p className="mt-1 text-sm text-mist">
+            Once funded, these terms are locked in the contract and cannot be edited.
+            Check every line.
+          </p>
+          <dl className="mt-5 space-y-2 text-sm">
+            <div className="flex justify-between gap-4"><dt className="text-mist">Agreement</dt><dd className="text-right font-medium">{title}</dd></div>
+            <div className="flex justify-between gap-4"><dt className="text-mist">Seller</dt><dd className="num break-all text-right">{seller}</dd></div>
+            <div className="flex justify-between gap-4"><dt className="text-mist">Total to lock</dt><dd className="num font-display text-lg font-bold">{fmtZk(total)} zkLTC</dd></div>
+          </dl>
+          <div className="mt-4 space-y-2">
+            {milestones.map((m, i) => (
+              <div key={i} className="rounded-xl border border-line bg-navy/50 px-4 py-3 text-sm">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="font-medium">Milestone {i + 1}: {m.title}</span>
+                  <span className="num font-semibold">{m.amount} zkLTC</span>
+                </div>
+                <div className="mt-1 text-xs text-mist">
+                  Delivery deadline {new Date(m.deadline).toLocaleString()} · review period {m.review} hours after delivery
+                </div>
+              </div>
+            ))}
+          </div>
+          <ul className="mt-4 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-mist">
+            <li><span className="text-fog">Refund:</span> if a milestone is not delivered by its deadline, you can refund that milestone in full. Delivered milestones can never be refunded.</li>
+            <li><span className="text-fog">Seller claim:</span> if you do not approve or respond within the review period after delivery, the seller can claim that milestone directly.</li>
+            <li><span className="text-fog">Release:</span> approving a milestone credits the seller immediately; they withdraw to their wallet.</li>
+            <li><span className="text-fog">No edits:</span> title, amounts, deadlines, and review periods cannot be changed after funding.</li>
+          </ul>
+          <label className="mt-5 flex cursor-pointer items-start gap-3 text-sm">
+            <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)}
+                   className="mt-0.5 h-4 w-4 accent-violet" />
+            <span>I confirm the seller address, milestone amounts, deadlines, and review periods above are correct, and I understand the refund and seller-claim rules.</span>
+          </label>
+          <div className="mt-5 flex flex-wrap gap-3">
+            <button className="btn-primary !px-6 !py-3" disabled={!agreed || busy} onClick={execute}>
+              Confirm &amp; fund {fmtZk(total)} zkLTC
+            </button>
+            <button className="btn-ghost !px-6 !py-3" onClick={() => setShowConfirm(false)}>
+              Back to editing
+            </button>
+          </div>
+        </div>
+      )}
 
       <div className="mt-5">
         <TxBanner tx={tx} onClose={() => setTx({ phase: 'idle' })} />

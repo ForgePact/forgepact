@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ArrowRight, ExternalLink } from 'lucide-react';
 import {
-  Agreement, ChainEvent, explorerTx, fetchAgreement, fetchEvents,
+  Agreement, CONTRACT, ChainEvent, explorerAddr, explorerTx, fetchAgreement, fetchEvents,
   fetchStats, fmtDateTime, fmtZk, readContract,
 } from '../lib/chain';
 import { AgreementCard } from '../components/AgreementCard';
@@ -71,6 +71,13 @@ export default function Dashboard({ go }: { go: (r: string) => void }) {
 
   return (
     <div className="mx-auto max-w-6xl px-5 py-10">
+      <p className="mb-5 text-sm text-mist">
+        Live from the verified contract{' '}
+        <a className="num text-violet-soft hover:underline" href={explorerAddr(CONTRACT) + '?tab=contract'} target="_blank" rel="noreferrer">
+          {CONTRACT.slice(0, 10)}…{CONTRACT.slice(-6)}
+        </a>{' '}
+        on LitVM LiteForge — every number below is read on-chain.
+      </p>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="font-display text-3xl font-bold tracking-tight">Dashboard</h1>

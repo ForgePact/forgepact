@@ -1,9 +1,12 @@
 const fs = require('fs');
-const solc = require('/home/hatch/workspace/litvm-project/node_modules/solc');
-const source = fs.readFileSync('contracts/ForgePact.sol', 'utf8');
+let solc;
+try { solc = require('solc'); }
+catch { console.error('solc not found. Run: npm install   (installs solc 0.8.26 from package.json)'); process.exit(1); }
+const target = process.argv[2] || 'ForgePact';
+const source = fs.readFileSync(`contracts/${target}.sol`, 'utf8');
 const input = {
   language: 'Solidity',
-  sources: { 'ForgePact.sol': { content: source } },
+  sources: { [`${target}.sol`]: { content: source } },
   settings: {
     optimizer: { enabled: true, runs: 200 },
     evmVersion: 'shanghai', viaIR: true,
@@ -15,8 +18,8 @@ if (out.errors) {
   for (const e of out.errors) console.error(e.severity, e.formattedMessage);
   if (out.errors.some(e => e.severity === 'error')) process.exit(1);
 }
-const c = out.contracts['ForgePact.sol']['ForgePact'];
-fs.writeFileSync('build.json', JSON.stringify({
+const c = out.contracts[`${target}.sol`][target];
+fs.writeFileSync(target === 'ForgePact' ? 'build.json' : `build-${target.toLowerCase()}.json`, JSON.stringify({
   abi: c.abi,
   bytecode: '0x' + c.evm.bytecode.object,
   deployedBytecode: '0x' + c.evm.deployedBytecode.object,

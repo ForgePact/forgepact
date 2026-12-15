@@ -9,6 +9,7 @@ import AgreementPage from './pages/Agreement';
 import MyAgreements from './pages/My';
 import Activity from './pages/Activity';
 import Docs from './pages/Docs';
+import Faucet from './pages/Faucet';
 import Profile from './pages/Profile';
 
 const NAV = [
@@ -16,6 +17,7 @@ const NAV = [
   ['create', 'Create'],
   ['my', 'My agreements'],
   ['activity', 'Activity'],
+  ['faucet', 'Faucet'],
   ['docs', 'Docs'],
   ['profile', 'Profile'],
 ] as const;
@@ -80,10 +82,11 @@ export default function App() {
           {route === 'create' && <Create go={go} />}
           {route === 'my' && <MyAgreements go={go} />}
           {route === 'activity' && <Activity go={go} />}
+          {route === 'faucet' && <Faucet />}
           {route === 'docs' && <Docs />}
           {route === 'profile' && <Profile go={go} />}
           {agreementMatch && <AgreementPage id={Number(agreementMatch[1])} go={go} />}
-          {!['home', 'dashboard', 'create', 'my', 'activity', 'docs', 'profile'].includes(route) && !agreementMatch && (
+          {!['home', 'dashboard', 'create', 'my', 'activity', 'faucet', 'docs', 'profile'].includes(route) && !agreementMatch && (
             <Landing go={go} />
           )}
         </main>

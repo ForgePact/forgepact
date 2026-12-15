@@ -1,4 +1,4 @@
-import { CHAIN, CONTRACT, explorerAddr } from '../lib/chain';
+import { CHAIN, CONTRACT, explorerAddr, explorerTx } from '../lib/chain';
 import { SectionTitle } from '../components/ui';
 
 function Block({ title, children }: { title: string; children: React.ReactNode }) {
@@ -72,6 +72,33 @@ export default function Docs() {
             <li>Get free zkLTC from the <a className="text-violet-soft hover:underline" href={CHAIN.faucet} target="_blank" rel="noreferrer">LiteForge faucet</a> (0.05 zkLTC every 24 hours).</li>
             <li>As a buyer: create an agreement with the seller's address, fund it, then approve milestones as work arrives.</li>
             <li>As a seller: watch My Agreements for work assigned to you, deliver with a clear note, and withdraw released funds from your profile.</li>
+          </ol>
+        </Block>
+
+        <Block title="Verify it yourself">
+          <ul className="list-disc space-y-2 pl-5">
+            <li>Verified contract source + ABI:{' '}
+              <a className="num text-violet-soft hover:underline break-all" href={explorerAddr(CONTRACT) + '?tab=contract'} target="_blank" rel="noreferrer">{CONTRACT}</a>
+              {' '}(Solidity v0.8.26, optimizer 200 runs, viaIR, Shanghai — exactly as deployed).</li>
+            <li>Deploy transaction:{' '}
+              <a className="num text-violet-soft hover:underline break-all" href={explorerTx('0xee5ccdb21e8480f70482669687c62de7d6661a77b2b427fdcdd96b0cc49a4442')} target="_blank" rel="noreferrer">0xee5ccdb2…a4442</a>.</li>
+            <li>Live test suite: 29 of 30 assertions passed with two real wallets on LiteForge — approve, claim-after-review, refund-after-deadline, cancel, withdrawal accounting, and every illegal transition reverting. The one failure was a float-rounding bug in the test assertion itself; the on-chain value was exact.</li>
+            <li>Source, tests, architecture, and the full security model live in the project repository (README + SECURITY.md + docs/architecture.md), linked from the submission.</li>
+          </ul>
+          <div className="rounded-xl border border-line bg-navy/50 p-4 font-mono text-xs leading-relaxed text-fog overflow-x-auto whitespace-pre">{`Milestone:  Pending ──deliver──▶ Delivered ──approve/claim──▶ Released
+              │
+              └──deadline passes, undelivered──▶ Refunded
+Agreement:  Created ──fund──▶ Active ──all settled──▶ Completed / Closed
+              └──cancel (before funding)──▶ Cancelled`}</div>
+          <p>There is no path from Delivered to Refunded, and no function that lets anyone — including the deployer — move escrowed funds outside these transitions.</p>
+        </Block>
+
+        <Block title="No zkLTC? Start here">
+          <ol className="list-decimal space-y-2 pl-5">
+            <li>Install MetaMask or Rabby and connect — the app adds LitVM LiteForge (chain 4441) automatically.</li>
+            <li>Open the <a className="text-violet-soft hover:underline" href={CHAIN.faucet} target="_blank" rel="noreferrer">official LiteForge faucet</a>, paste your address, claim 0.05 zkLTC. Free, once every 24 hours, no card.</li>
+            <li>Gas costs a fraction of a cent per transaction, so one claim covers creating and funding several demo agreements.</li>
+            <li>If your balance is zero, the Create page detects it and links you straight back to the faucet.</li>
           </ol>
         </Block>
 

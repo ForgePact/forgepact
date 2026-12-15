@@ -12,6 +12,18 @@ export const CHAIN = {
 
 export const CONTRACT = '0x8919da4cc9236db3a95c2f6c49ae6d001b7aa8b1';
 export const DEPLOY_BLOCK = 81470375;
+export const FAUCET = '0x2a6928a55187ae666e348fd60407465a1b3343cf';
+export const FAUCET_ABI = [
+  'function claimFaucet()',
+  'function checkIn()',
+  'function claimStreakBonus()',
+  'function fundPool() payable',
+  'function poolBalance() view returns (uint256)',
+  'function userState(address who) view returns (uint64 lastClaimAt,uint64 nextClaimAt,uint64 lastCheckInAt,uint64 nextCheckInAt,uint32 streak,uint32 totalCheckIns,uint32 points,uint256 totalClaimed,bool bonusReady)',
+  'event FaucetClaimed(address indexed user,uint256 amount,uint64 nextClaimAt)',
+  'event CheckedIn(address indexed user,uint32 streak,uint32 points,uint64 nextCheckInAt)',
+  'event StreakBonusClaimed(address indexed user,uint256 amount)',
+];
 
 export const ABI = [
   'function createAgreement(address seller,string title,string description,string[] milestoneTitles,uint256[] amounts,uint64[] deadlines,uint64[] reviewPeriods) returns (uint256)',
@@ -45,6 +57,10 @@ export const readProvider = new ethers.JsonRpcProvider(CHAIN.rpc, CHAIN.id, {
 
 export function readContract() {
   return new ethers.Contract(CONTRACT, ABI, readProvider);
+}
+
+export function readFaucet() {
+  return new ethers.Contract(FAUCET, FAUCET_ABI, readProvider);
 }
 
 export type Milestone = {

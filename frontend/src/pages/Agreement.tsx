@@ -16,6 +16,8 @@ export default function AgreementPage({ id, go }: { id: number; go: (r: string) 
   const [events, setEvents] = useState<ChainEvent[]>([]);
   const [notes, setNotes] = useState<Record<number, string>>({});
   const [tx, setTx] = useState<TxState>({ phase: 'idle' });
+  const [confirmFund, setConfirmFund] = useState(false);
+  const [agreedFund, setAgreedFund] = useState(false);
   const [notFound, setNotFound] = useState(false);
   const busy = tx.phase === 'signing' || tx.phase === 'pending';
   const now = Math.floor(Date.now() / 1000);
@@ -130,11 +132,53 @@ export default function AgreementPage({ id, go }: { id: number; go: (r: string) 
                 <XCircle size={15} /> Cancel
               </button>
               <button className="btn-primary" disabled={busy}
-                      onClick={() => act(`Funding ${fmtZk(a.totalAmount)} zkLTC`, (c) => c.fundAgreement(a.id, { value: a.totalAmount }))}>
+                      onClick={() => { setAgreedFund(false); setConfirmFund(true); }}>
                 <Lock size={15} /> Fund escrow
               </button>
             </div>
           )}
+        </div>
+      )}
+
+      {confirmFund && a.status === 0 && isBuyer && (
+        <div className="card mt-5 border-violet/50 p-6">
+          <h2 className="font-display text-xl font-bold">Confirm before you fund</h2>
+          <p className="mt-1 text-sm text-mist">Once funded, these terms are locked in the contract and cannot be edited.</p>
+          <dl className="mt-5 space-y-2 text-sm">
+            <div className="flex justify-between gap-4"><dt className="text-mist">Agreement</dt><dd className="text-right font-medium">{a.title}</dd></div>
+            <div className="flex justify-between gap-4"><dt className="text-mist">Seller</dt><dd className="num break-all text-right">{a.seller}</dd></div>
+            <div className="flex justify-between gap-4"><dt className="text-mist">Total to lock</dt><dd className="num font-display text-lg font-bold">{fmtZk(a.totalAmount)} zkLTC</dd></div>
+          </dl>
+          <div className="mt-4 space-y-2">
+            {a.milestones.map((m, i) => (
+              <div key={i} className="rounded-xl border border-line bg-navy/50 px-4 py-3 text-sm">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="font-medium">Milestone {i + 1}: {m.title}</span>
+                  <span className="num font-semibold">{fmtZk(m.amount)} zkLTC</span>
+                </div>
+                <div className="mt-1 text-xs text-mist">
+                  Delivery deadline {new Date(m.deadline * 1000).toLocaleString()} · review period {Math.round(m.reviewPeriod / 3600)} hours after delivery
+                </div>
+              </div>
+            ))}
+          </div>
+          <ul className="mt-4 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-mist">
+            <li><span className="text-fog">Refund:</span> undelivered past its deadline, a milestone refunds to you in full. Delivered milestones can never be refunded.</li>
+            <li><span className="text-fog">Seller claim:</span> silence past the review period after delivery lets the seller claim directly.</li>
+            <li><span className="text-fog">No edits:</span> amounts, deadlines, and review periods cannot change after funding.</li>
+          </ul>
+          <label className="mt-5 flex cursor-pointer items-start gap-3 text-sm">
+            <input type="checkbox" checked={agreedFund} onChange={(e) => setAgreedFund(e.target.checked)}
+                   className="mt-0.5 h-4 w-4 accent-violet" />
+            <span>I confirm the seller, milestone amounts, deadlines, and review periods are correct, and I understand the refund and seller-claim rules.</span>
+          </label>
+          <div className="mt-5 flex flex-wrap gap-3">
+            <button className="btn-primary !px-6 !py-3" disabled={!agreedFund || busy}
+                    onClick={() => { setConfirmFund(false); act(`Funding ${fmtZk(a.totalAmount)} zkLTC`, (c) => c.fundAgreement(a.id, { value: a.totalAmount })); }}>
+              Confirm &amp; fund {fmtZk(a.totalAmount)} zkLTC
+            </button>
+            <button className="btn-ghost !px-6 !py-3" onClick={() => setConfirmFund(false)}>Not yet</button>
+          </div>
         </div>
       )}
 

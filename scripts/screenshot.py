@@ -18,7 +18,8 @@ print(_box_shell(
 shots = [
     ("screenshot.png", "1440,1000", ""),
     ("screenshot-dashboard.png", "1440,1000", "#/dashboard"),
-    ("screenshot-agreement.png", "1440,1100", "#/agreement/3"),
+    ("screenshot-agreement.png", "1440,1100", "#/agreement/5"),
+    ("screenshot-faucet.png", "1440,1000", "#/faucet"),
     ("screenshot-hp.png", "420,900", ""),
 ]
 for name, size, route in shots:

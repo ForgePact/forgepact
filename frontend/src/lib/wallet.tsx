@@ -1,6 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { ethers } from 'ethers';
-import { ABI, CHAIN, CONTRACT, readProvider } from './chain';
+import { ABI, CHAIN, CONTRACT, FAUCET, FAUCET_ABI, readProvider } from './chain';
 
 type WalletState = {
   address: string | null;
@@ -12,6 +12,7 @@ type WalletState = {
   disconnect: () => void;
   switchChain: () => Promise<void>;
   signerContract: () => Promise<ethers.Contract>;
+  faucetContract: () => Promise<ethers.Contract>;
   refreshBalance: () => Promise<void>;
 };
 
@@ -118,10 +119,17 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
     return new ethers.Contract(CONTRACT, ABI, signer);
   }, []);
 
+  const faucetContract = useCallback(async () => {
+    if (!window.ethereum) throw new Error('No wallet connected.');
+    const provider = new ethers.BrowserProvider(window.ethereum);
+    const signer = await provider.getSigner();
+    return new ethers.Contract(FAUCET, FAUCET_ABI, signer);
+  }, []);
+
   return (
     <Ctx.Provider value={{
       address, balance, chainOk, connecting, error,
-      connect, disconnect, switchChain, signerContract, refreshBalance,
+      connect, disconnect, switchChain, signerContract, faucetContract, refreshBalance,
     }}>
       {children}
     </Ctx.Provider>
