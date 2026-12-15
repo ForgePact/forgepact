@@ -4,25 +4,26 @@ Prepared 15 Dec 2026. Submission waits for the user's decision plus their
 GitHub + Telegram steps. Do not submit without the user.
 
 - **Name:** ForgePact
-- **Website:** https://equal-purple-aduf1.ship.place/ (interim static host,
+- **Website:** https://indigo-rose-g2v97.ship.place/ (interim static host,
   expires 22 Dec 2026 unless claimed; replace with GitHub Pages URL once
   the repo is pushed — do not submit with an expiring URL if Pages is ready)
 - **Category:** DEFI (the hub categories seen in the ecosystem listing are
   INFRASTRUCTURE / DEFI / NFT / SOCIAL & GAMING / RWA & AI; if the form
   offers Payments or Utility, choose that instead — escrow is payments)
-- **Description:** Milestone escrow for freelance work on LitVM — buyers
-  lock zkLTC in a smart contract, sellers deliver stage by stage, approved
-  milestones release automatically; silent clients cannot hold delivered
-  work hostage, undelivered milestones refund after the deadline. No
-  custodian, no admin key, every contract source-verified. Around the
-  escrow: a DEX (swap + LP), token launchpad, ERC-20/team-split/arbiter
-  escrow, invoice payment links, retainers, on-chain reputation,
-  completion-certificate NFTs, and a zkLTC faucet with daily check-in
-  streaks so new users can start with zero balance. The site opens on
-  documentation; the app is behind Launch App. Sign in with MetaMask/Rabby
-  or a built-in ForgePact account (embedded wallet with seed-phrase
-  backup, edit profile with nickname/photo, connect X + Gmail) — no
-  extension needed to try escrow, swap, or the faucet.
+- **Description:** Milestone escrow for freelance work on LitVM, built
+  around one flow: Create agreement → Fund → Deliver → Approve → Release.
+  The buyer locks zkLTC in a smart contract, the seller delivers stage by
+  stage, and each approved milestone releases automatically; silent clients
+  cannot hold delivered work hostage (seller claims after the review
+  period), undelivered milestones refund after the deadline. No custodian,
+  no admin key, every contract source-verified. Supporting modules serve
+  that payment flow: DEX & liquidity (swap escrow proceeds into zkLTC),
+  token launchpad (launched tokens can pay escrow), invoice & retainer
+  (other ways to start an escrow payment), dispute & split (arbiter
+  protection, team releases), reputation & NFT (trust evidence from
+  completed agreements), wallet & faucet (no-extension onboarding, free
+  zkLTC to try the flow). The site opens on documentation; the app is
+  behind Launch App.
 - **Deployed:** yes — escrow 0x8919da4cc9236db3a95c2f6c49ae6d001b7aa8b1,
   faucet 0x2a6928a55187ae666e348fd60407465a1b3343cf, plus the suite
   (DEX router 0x98e754ed606a34012bbe4d1647eb02de44e5c882, launchpad

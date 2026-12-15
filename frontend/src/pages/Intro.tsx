@@ -12,25 +12,31 @@ import { useWallet } from '../lib/wallet';
 
 const SECTIONS = [
   ['intro', 'Introduction'],
-  ['how', 'How escrow works'],
+  ['how', 'The escrow flow'],
   ['start', 'Get started'],
-  ['suite', 'The suite'],
+  ['suite', 'Supporting modules'],
   ['security', 'Security model'],
   ['contracts', 'Contracts'],
   ['faq', 'FAQ'],
 ] as const;
 
-const SUITE_ITEMS = [
-  [ArrowLeftRight, 'Swap', 'ForgeDEX AMM — trade zkLTC, FGE and launchpad tokens.', 'swap'],
-  [Droplets, 'Liquidity', 'Add LP, earn the 0.3% swap fee.', 'liquidity'],
-  [Rocket, 'Launchpad', 'Launch a token, seed its pool in one transaction.', 'launchpad'],
-  [FileText, 'Invoices', 'Payment links that fund real escrow agreements.', 'invoice'],
-  [Users, 'Team splits', 'Release divided across your team by percentage.', 'escrow-plus'],
-  [Gavel, 'Arbiter disputes', 'A neutral third party both sides choose up front.', 'escrow-plus'],
-  [Repeat, 'Retainers', 'Recurring pay, funded up front, claimed per period.', 'retainer'],
-  [Star, 'Reputation', 'On-chain score from completed work.', 'profile'],
-  [Award, 'Certificates', 'NFT proof-of-completion for settled agreements.', 'profile'],
-  [HandCoins, 'Faucet + check-in', '0.01 zkLTC daily, 7-day streak bonus.', 'faucet'],
+// Supporting modules only: each exists to serve the escrow payment flow,
+// never as a headline product. One sentence of relation + one entry link.
+const SUPPORT_ITEMS = [
+  [ArrowLeftRight, 'DEX & Liquidity', 'Payment-token liquidity: get paid in any token, then swap escrow proceeds into zkLTC.', 'swap', 'Open swap'],
+  [Rocket, 'Token Launchpad', 'A launched token can immediately be used to pay an escrow agreement (multi-token escrow).', 'launchpad', 'Open launchpad'],
+  [FileText, 'Invoice & Retainer', 'Other ways to start an escrow payment: a shareable payment link, or recurring pay funded up front.', 'invoice', 'Open invoices'],
+  [Gavel, 'Dispute & Split', 'Protection when the flow stalls — an agreed arbiter decides — and releases split across a team.', 'escrow-plus', 'Open advanced escrow'],
+  [Star, 'Reputation & NFT', 'Trust evidence earned from completed agreements: an on-chain score and a completion certificate.', 'profile', 'Open profile'],
+  [HandCoins, 'Wallet & Faucet', 'Onboarding without an extension, plus free zkLTC so anyone can try the flow.', 'faucet', 'Open faucet'],
+] as const;
+
+const FLOW = [
+  ['Create agreement', 'Buyer', 'Defines the seller and the milestones — amount, deadline, review period. Terms live in the contract, not a chat thread.'],
+  ['Fund', 'Buyer', 'Locks the exact total in escrow. The seller verifies the full amount is locked before starting work.'],
+  ['Deliver', 'Seller', 'Marks a milestone delivered with a note pointing at the work. Delivered milestones can never be refunded.'],
+  ['Approve', 'Buyer', 'Approves to release — or stays silent and the seller claims once the review period ends.'],
+  ['Release', 'Contract', 'The slice lands in the seller\u2019s withdrawable balance automatically. No custodian, no admin key.'],
 ] as const;
 
 const CONTRACT_ROWS: [string, string][] = [
@@ -145,6 +151,24 @@ export default function Intro({ go }: { go: (r: string) => void }) {
                 Get free zkLTC
               </a>
             </div>
+            {/* The one flow reviewers should remember */}
+            <div className="mt-9 rounded-2xl border border-violet/30 bg-panel2/50 px-5 py-4">
+              <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-cyan">
+                The whole product, in one flow
+              </div>
+              <div className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1.5 font-display text-base font-bold sm:text-lg">
+                {FLOW.map(([step], i) => (
+                  <span key={step} className="inline-flex items-center gap-2">
+                    <span>{step}</span>
+                    {i < FLOW.length - 1 && <ArrowRight size={15} className="text-violet-soft" />}
+                  </span>
+                ))}
+              </div>
+              <p className="mt-2 text-sm leading-relaxed text-mist">
+                Everything else in ForgePact exists to support this flow and the
+                payment ecosystem around it.
+              </p>
+            </div>
             {stats && (
               <div className="mt-9 grid grid-cols-2 gap-3 sm:grid-cols-4">
                 {[
@@ -167,23 +191,46 @@ export default function Intro({ go }: { go: (r: string) => void }) {
           </section>
 
           <section id="intro-how" className="mt-16 scroll-mt-28">
-            <h2 className="font-display text-3xl font-bold tracking-tight">How escrow works</h2>
-            <div className="mt-6 grid gap-4 sm:grid-cols-2">
-              {[
-                [Lock, '1 · Lock the payment', 'Buyer defines milestones (amount, deadline, review period) and funds the exact total. The seller sees the money locked before starting.'],
-                [CheckCircle2, '2 · Deliver and approve', 'Seller marks a milestone delivered with a note pointing at the work. Buyer approves and that slice releases immediately.'],
-                [Timer, '3 · Silent client? Seller claims', 'If the buyer never responds after delivery, the seller claims directly once the review period runs out.'],
-                [Undo2, '4 · No delivery? Buyer refunds', 'A milestone that misses its deadline undelivered refunds to the buyer. Delivered work can never be clawed back.'],
-              ].map(([Icon, title, body]) => {
-                const I = Icon as typeof Lock;
-                return (
-                  <div key={title as string} className="card p-6">
-                    <I size={21} className="text-cyan" />
-                    <h3 className="mt-3.5 font-display text-base font-semibold">{title as string}</h3>
-                    <p className="mt-2 text-sm leading-relaxed text-mist">{body as string}</p>
+            <h2 className="font-display text-3xl font-bold tracking-tight">The escrow flow</h2>
+            <p className="mt-3 max-w-2xl leading-relaxed text-mist">
+              Five steps. This is the product — every other module supports it.
+            </p>
+            <ol className="mt-7 space-y-0">
+              {FLOW.map(([step, actor, body], i) => (
+                <li key={step} className="relative flex gap-5 pb-7 last:pb-0">
+                  {i < FLOW.length - 1 && (
+                    <span className="absolute left-[19px] top-11 h-[calc(100%-44px)] w-px bg-violet/30" />
+                  )}
+                  <span className="z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-violet/50 bg-panel2 font-display text-sm font-bold text-violet-soft">
+                    {i + 1}
+                  </span>
+                  <div className="min-w-0 pt-1.5">
+                    <h3 className="font-display text-lg font-bold">
+                      {step}{' '}
+                      <span className="ml-1 align-middle text-[11px] font-semibold uppercase tracking-wider text-cyan">
+                        {actor} acts
+                      </span>
+                    </h3>
+                    <p className="mt-1 max-w-xl text-sm leading-relaxed text-mist">{body}</p>
                   </div>
-                );
-              })}
+                </li>
+              ))}
+            </ol>
+            <div className="mt-7 grid gap-3 sm:grid-cols-2">
+              <div className="card flex gap-3 p-5">
+                <Timer size={19} className="mt-0.5 shrink-0 text-cyan" />
+                <p className="text-sm leading-relaxed text-mist">
+                  <strong className="text-fog">Silent client?</strong> After delivery, the
+                  review clock protects the seller: no response means the seller claims.
+                </p>
+              </div>
+              <div className="card flex gap-3 p-5">
+                <Undo2 size={19} className="mt-0.5 shrink-0 text-cyan" />
+                <p className="text-sm leading-relaxed text-mist">
+                  <strong className="text-fog">No delivery?</strong> A milestone that misses
+                  its deadline undelivered refunds to the buyer in full.
+                </p>
+              </div>
             </div>
           </section>
 
@@ -224,20 +271,23 @@ export default function Intro({ go }: { go: (r: string) => void }) {
           </section>
 
           <section id="intro-suite" className="mt-16 scroll-mt-28">
-            <h2 className="font-display text-3xl font-bold tracking-tight">The suite around the escrow</h2>
-            <p className="mt-3 max-w-2xl text-mist leading-relaxed">
-              Escrow is the core product and keeps the main navigation. Around
-              it, reachable from the side menu inside the app, sits a companion
-              suite on the same chain:
+            <h2 className="font-display text-2xl font-bold tracking-tight">Supporting modules</h2>
+            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-mist">
+              Not separate products — each one serves the escrow flow above or the
+              payment ecosystem around it. They live in the side menu inside the app;
+              escrow keeps the main navigation.
             </p>
-            <div className="mt-6 grid gap-3 sm:grid-cols-2">
-              {SUITE_ITEMS.map(([Icon, title, body, route]) => (
+            <div className="card mt-6 divide-y divide-line">
+              {SUPPORT_ITEMS.map(([Icon, title, body, route, cta]) => (
                 <button key={title} onClick={() => go(route)}
-                        className="card flex gap-3.5 p-5 text-left transition hover:border-violet/40">
-                  <Icon size={20} className="mt-0.5 shrink-0 text-cyan" />
-                  <span>
+                        className="flex w-full items-start gap-3.5 px-5 py-4 text-left transition hover:bg-panel2/60">
+                  <Icon size={18} className="mt-0.5 shrink-0 text-cyan" />
+                  <span className="min-w-0 flex-1">
                     <span className="block font-display text-sm font-semibold">{title}</span>
-                    <span className="mt-1 block text-sm leading-relaxed text-mist">{body}</span>
+                    <span className="mt-0.5 block text-sm leading-relaxed text-mist">{body}</span>
+                  </span>
+                  <span className="mt-0.5 inline-flex shrink-0 items-center gap-1 text-xs text-violet-soft">
+                    {cta} <ArrowRight size={12} />
                   </span>
                 </button>
               ))}
@@ -248,7 +298,7 @@ export default function Intro({ go }: { go: (r: string) => void }) {
             <h2 className="font-display text-3xl font-bold tracking-tight">Security model</h2>
             <div className="mt-6 grid gap-4 sm:grid-cols-2">
               {[
-                ['No owner, no admin', 'No pause switch, no upgrade path, no privileged withdrawal in the escrow or the suite contracts. The deployer has exactly the same power as you: none.'],
+                ['No owner, no admin', 'No pause switch, no upgrade path, no privileged withdrawal in the escrow or its supporting contracts. The deployer has exactly the same power as you: none.'],
                 ['Exact funding + pull payment', 'The buyer locks precisely the milestone total. Released funds collect in a withdrawable balance, so a receiver that rejects transfers cannot block settlement.'],
                 ['Mechanical clocks', 'Claim after the review period, refund after the deadline, optional arbiter for disputes in advanced escrow. Rules settle, not people.'],
                 ['Honest limits', 'Not audited. Delivery is the seller\u2019s claim — judging quality is the buyer\u2019s job during review. Testnet zkLTC has no monetary value; launched tokens are unaudited and can be worthless.'],
@@ -288,7 +338,7 @@ export default function Intro({ go }: { go: (r: string) => void }) {
                 ['What does it cost?', 'LitVM gas only — a fraction of a cent per transaction. No platform fee from escrow; the DEX charges the standard 0.3% to liquidity providers.'],
                 ['Who holds the money?', 'The smart contract. Funds move only on approval, claim after review, refund after deadline, or an agreed arbiter\u2019s decision.'],
                 ['Is this mainnet?', 'No — LitVM LiteForge testnet. zkLTC here is free from the faucet and has no monetary value.'],
-                ['Where is the app?', 'Behind the Launch App button: dashboard, agreements, swap, liquidity, launchpad, invoices, retainers and the faucet.'],
+                ['Where is the app?', 'Behind the Launch App button: create an agreement, fund it, and watch it settle. Supporting modules (swap, launchpad, invoices, faucet) sit in the side menu.'],
               ].map(([q, a]) => (
                 <div key={q} className="card p-6">
                   <h3 className="font-display text-base font-semibold">{q}</h3>

@@ -2,6 +2,14 @@
 
 **Milestone escrow for freelance work, settled in zkLTC on LitVM.**
 
+One flow is the product:
+
+**Create agreement → Fund → Deliver → Approve → Release.**
+
+Every other module (DEX, launchpad, invoice, retainer, dispute, split,
+reputation, NFT, wallet, faucet) is a supporting module for that flow and
+the payment ecosystem around it — not a separate headline product.
+
 The classic freelance standoff — the client wants the work first, the
 freelancer wants payment first — exists because neither side can verify the
 other will hold up their end. ForgePact removes the standoff: the buyer locks
@@ -13,8 +21,6 @@ refunds after the deadline).
 
 ![ForgePact documentation entry](screenshot-intro.png)
 ![ForgePact dashboard](screenshot-dashboard.png)
-![ForgePact swap](screenshot-swap.png)
-![ForgePact launchpad](screenshot-launchpad.png)
 
 ## Live deployment (testnet)
 
@@ -65,10 +71,24 @@ while they are unconfigured.
 
 ![ForgePact profile](screenshot-profile.png)
 
-## The companion suite
+## Supporting modules (they serve the escrow flow)
 
-Escrow is the flagship. Around it, on the same chain, each contract
-source-verified on the explorer with its ABI in `deployments/`:
+These are not separate products. Each supports the
+Create → Fund → Deliver → Approve → Release flow or the payment ecosystem
+around it, lives in the app's side menu, and is source-verified on the
+explorer with its ABI in `deployments/`:
+
+- **DEX & Liquidity** — payment-token liquidity: get paid in any token,
+  then swap escrow proceeds into zkLTC.
+- **Token Launchpad** — a launched token can immediately be used to pay an
+  escrow agreement (multi-token escrow).
+- **Invoice & Retainer** — other ways to start an escrow payment: a
+  shareable payment link, or recurring pay funded up front.
+- **Dispute & Split** — protection when the flow stalls (agreed arbiter)
+  and releases split across a team.
+- **Reputation & NFT** — trust evidence earned from completed agreements.
+- **Wallet & Faucet** — onboarding without an extension, plus free zkLTC
+  so anyone can try the flow.
 
 | Module | Contract | ABI |
 |---|---|---|
@@ -102,21 +122,21 @@ source-verified on the explorer with its ABI in `deployments/`:
   metadata generated on-chain.
 
 
-## How it works
+## How it works — the escrow flow
 
-1. **Create** — the buyer defines the seller, scope, and 1–20 milestones.
+1. **Create agreement** — the buyer defines the seller, scope, and 1–20 milestones.
    Each milestone has an amount, a delivery deadline, and a review period.
 2. **Fund** — the buyer locks the exact total in escrow. Partial funding is
    impossible, so the seller can verify the full amount before starting.
 3. **Deliver** — the seller marks a milestone delivered with a note pointing
    at the work.
-4. **Approve or claim** — the buyer approves to release payment immediately.
-   If the buyer stays silent past the review period, the seller claims
-   directly.
-5. **Refund** — a milestone that misses its deadline undelivered can be
-   refunded by the buyer. Delivered milestones can never be refunded.
-6. **Withdraw** — released and refunded amounts collect in a withdrawable
-   balance (pull payment) and are withdrawn in one transaction.
+4. **Approve** — the buyer approves to release payment immediately. If the
+   buyer stays silent past the review period, the seller claims directly.
+5. **Release** — the slice lands in the seller's withdrawable balance
+   (pull payment) and is withdrawn in one transaction.
+
+Safety exits: a milestone that misses its deadline undelivered can be
+refunded by the buyer; delivered milestones can never be refunded.
 
 The contract has **no owner and no admin functions**. Nobody — including the
 deployer — can move escrowed funds outside these rules.

@@ -1,0 +1,71 @@
+{
+  "date": "2026-12-15",
+  "honestScope": "All wallets are project test/demo wallets, not outside users.",
+  "wallets": {
+    "buyer": "0x5297Af048276Be6Fd2C212D20cFE49904f3CC95B",
+    "seller": "0xf830e0Ef08E202F5f60a0cD6E866a3B0D5c2fc51",
+    "designer": "0x272C8F7b0371e5626b058ead9800C84ec8bB2fE6",
+    "agency": "0xF4Fad075c8a2D671FD5d6122Abe1a613286751B4"
+  },
+  "poolBeforeZkLtc": 0.01,
+  "poolAfterZkLtc": 0.035,
+  "agreementsCreated": [
+    9,
+    10,
+    11
+  ],
+  "invoiceId": 1,
+  "retainerId": 1,
+  "notes": [
+    "Pool refilled 0.035 -> 0.035 zkLTC (seller 0.020 + buyer 0.005). Still below one 0.1 streak bonus; official-faucet claims (0.05/24h/wallet, captcha) are the refill path.",
+    "Agreement #11 left active: milestone 2 delivered, awaiting buyer review.",
+    "Retainer #1: period 1 claimed, period 2 still funded/active."
+  ],
+  "txs": {
+    "poolRefillSeller": "0x2b1618a8bcf56a1f4e9e1b8605da481ce636b72eed74bdadba99320cf5d67249",
+    "poolRefillBuyer": "0xec933c9d72fa20053d3926f1c7b9f99ba84b85c0f687203a75dbac453ff82c71",
+    "fundDesigner": "0xb6579a4330999313106971adfe67c618ceb9c08b2f66d041a1597d291a132741",
+    "fundAgency": "0xdfbab08db9d6587d59f5067b99c1a52f6f5e35949d88d8930fcbb9b20d9ce3c6",
+    "brandIdentityCreate": "0x460eed64b4237c0c86b38e1362e081c7e3fd4ea46ac5f4b7c8388b101e68f583",
+    "brandIdentityFund": "0x9475e85498f9eedaf8c66eb04c40e75e2f343b0bce264cf6edfb8985fb0ac0a5",
+    "brandIdentityDeliver1": "0xc154fd741172f2c74df97fc1514d6b0d114acdceb1ab573b914d525354bf7fd4",
+    "brandIdentityApprove1": "0x50b04c6f57d6dc03318a9227771930f3b200e8a0d9283f73fdbfd444528cfd40",
+    "brandIdentityDeliver2": "0x8f9b6aeb22c3d3a0375f4b89ada48400fb3d37b67e0b7cf62170108b710da6d0",
+    "brandIdentityApprove2": "0xee7eb4bc08804d391fd513023b69499fc299c28180dc4f0b68d06addf9e79f9b",
+    "brandIdentityWithdraw": "0x33f056cdb9346f4603aba9f7abc8ba7f8c8cc25ab9e7f4925d8e4db81eb5b398",
+    "brandIdentityCertificate": "0x46f82cd126a4105555383677fcabf14c2dc3413aadd6f98ded8b161e96de46dc",
+    "copywritingCreate": "0xd45313a08591d2f57ae111896e00f42972ce127b8aaeb1b771073a814f6ac3bd",
+    "copywritingFund": "0xaee688aed6d1c167402caf36afe2b94da089fa0af3dc59fc7eb1de0e50f01aca",
+    "copywritingDeliver": "0x5ad1d3486d53db649aa9a753a979ef0e9626550a4ddcd20c857a64feeba040b4",
+    "copywritingApprove": "0x8fcd37ba262d73336079d1ce8db41f6b25375ebbdbb1212b865710e088c56114",
+    "copywritingWithdraw": "0xdfa2377e51cc8d7f866de773fac3769af1b66df45ceb04d37b77b29c33a2703f",
+    "videoEditingCreate": "0x61018e4a28d1681bca976293dc9487d96a23ed007adc3f9f882b665f6c652fc2",
+    "videoEditingFund": "0x87e121a41f9d90d8aba8cee8795d096bdc3c5e66a7cf24409fa14482c5881a6b",
+    "videoEditingDeliver1": "0x5e10e5c5d091e685f07660bb642925e83729de7686066cd02908144a40d2d05c",
+    "videoEditingApprove1": "0x0798f02b75e32c78b0d396930baf12f18bfaa70d2537061469dac3720b056870",
+    "videoEditingDeliver2": "0x92fabc7a62236c56c69755db943eabd2f3f84c908563146105fb2130c7ee8a84",
+    "invoiceCreate2": "0x374231062a0b6258228d0c83e4e3cf46c33258923d2a7f0916fa89d6c07509b4",
+    "invoicePay2": "0xc8fb6388d2bdd9613f240b1d7582f5b517a6e16797aafd5236f31dae4d27093d",
+    "invoiceDeliver2": "0x4ca786d1c76e7c623cb1ed39873cf5411c5d272d9a6659086488d5976c5f598f",
+    "invoiceApprove2": "0x6f76761b76e1e86450ec8347a7e6c68fc483e7be32afe017bfadac01160fafb3",
+    "invoiceWithdraw2": "0xd381c6d0981b9e624616ddbfec039f7db1fc5bc0808aaeb21d9b7bb189aae9a7",
+    "retainerCreate2": "0xca8d474a12888c984ea640bd941fd5ed072d39964ac814bc8b2eec39b76b0872",
+    "retainerClaim2": "0xf5c89ed275098b0acf58bf962406cb5cb02d48f8b93491d3f2e2ef24ace1eadb",
+    "designerSwapZkToFge": "0x43d60a5979a601f237c18ef646e67b65f8d72f451bfb24dadaf9eda46df7a989",
+    "designerApproveRouter": "0x5f1a1feba5bd1e6ddb14085e10888f38b18dacf36f05bf9ae344c297597b2f8c",
+    "designerAddLiquidity": "0x8e6529f79fc98d94bf5d94daf14595e1c51694390eed7926e669722ce8eb8423",
+    "agencySwapZkToFge": "0x4c91d39e9710b721ccf61d6104816bc38e423372843b66505f5e6852499b8492",
+    "launchStudioToken": "0x941831c53f7146c3b371b74150faa2c5b6c00fe2b6f6e3193959b45dab77ebaa",
+    "designerCheckIn": "0x35e17b95c7dc0ed1999a02ae131e817ab2970459a9a95a28c4f4804b68cb08d2",
+    "agencyCheckIn": "0x0ddabc4235bf5d38e44f2ee950e8d6d438eaa82388b635902e02eebcfe769af0"
+  },
+  "agreementsTotal": 13,
+  "finalBalancesZkLtc": {
+    "buyer": 0.00476465878,
+    "seller": 0.004076092537062796,
+    "designer": 0.006507383738575134,
+    "agency": 0.00146068656,
+    "pool": 0.035,
+    "escrow": 0.0308
+  }
+}

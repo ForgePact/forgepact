@@ -13,28 +13,43 @@ import { AgreementBadge, MilestoneBadge, SectionTitle } from '../components/ui';
 
 type Stats = Awaited<ReturnType<typeof fetchStats>>;
 
+// The one flow reviewers should remember. Everything else supports it.
 const STEPS = [
   {
-    icon: FileSignature,
-    title: 'Agree the work',
-    body: 'Buyer and seller define the job as milestones — each with its own amount, delivery deadline, and review period. The terms live in the contract, not in a chat thread.',
+    icon: FileSignature, actor: 'Buyer acts',
+    title: 'Create agreement',
+    body: 'Buyer defines the seller and the milestones — each with its own amount, delivery deadline, and review period. Terms live in the contract, not a chat thread.',
   },
   {
-    icon: Lock,
-    title: 'Lock the payment',
-    body: 'The buyer funds the full amount into escrow on LitVM. The seller can see the money is there before writing a line of code or opening a design file.',
+    icon: Lock, actor: 'Buyer acts',
+    title: 'Fund',
+    body: 'Buyer locks the exact total in escrow on LitVM. The seller verifies the full amount is locked before writing a line of code.',
   },
   {
-    icon: CheckCircle2,
-    title: 'Deliver and approve',
-    body: 'The seller marks a milestone delivered with a link to the work. The buyer approves, and that slice of the payment is released immediately.',
+    icon: CheckCircle2, actor: 'Seller acts',
+    title: 'Deliver',
+    body: 'Seller marks a milestone delivered with a note pointing at the work. A delivered milestone can never be refunded.',
   },
   {
-    icon: HandCoins,
-    title: 'Get paid, no chasing',
-    body: 'Released funds land in the seller\u2019s withdrawable balance. One withdrawal, straight to their wallet. No invoices, no net-30, no platform holding the float.',
+    icon: ShieldCheck, actor: 'Buyer acts',
+    title: 'Approve',
+    body: 'Buyer approves to release — or stays silent and the seller claims directly once the review period runs out.',
+  },
+  {
+    icon: HandCoins, actor: 'Contract acts',
+    title: 'Release',
+    body: 'The slice lands in the seller\u2019s withdrawable balance automatically. No custodian, no admin key, no chasing invoices.',
   },
 ];
+
+const SUPPORT = [
+  [ArrowLeftRight, 'DEX & Liquidity', 'Payment-token liquidity: get paid in any token, then swap escrow proceeds into zkLTC.', 'swap', 'Open swap'],
+  [Rocket, 'Token Launchpad', 'A launched token can immediately be used to pay an escrow agreement (multi-token escrow).', 'launchpad', 'Open launchpad'],
+  [FileText, 'Invoice & Retainer', 'Other ways to start an escrow payment: a shareable payment link, or recurring pay funded up front.', 'invoice', 'Open invoices'],
+  [Gavel, 'Dispute & Split', 'Protection when the flow stalls — an agreed arbiter decides — and releases split across a team.', 'escrow-plus', 'Open advanced escrow'],
+  [Star, 'Reputation & NFT', 'Trust evidence earned from completed agreements: an on-chain score and a completion certificate.', 'profile', 'Open profile'],
+  [HandCoins, 'Wallet & Faucet', 'Onboarding without an extension, plus free zkLTC so anyone can try the flow.', 'faucet', 'Open faucet'],
+] as const;
 
 const PROTECTIONS = [
   {
@@ -121,6 +136,23 @@ export default function Landing({ go }: { go: (route: string) => void }) {
               </button>
             </div>
             {w.error && <p className="mt-3 text-sm text-rose">{w.error}</p>}
+            <div className="mt-9 rounded-2xl border border-violet/30 bg-panel2/50 px-5 py-4">
+              <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-cyan">
+                The whole product, in one flow
+              </div>
+              <div className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1.5 font-display text-base font-bold sm:text-lg">
+                {STEPS.map((s, i) => (
+                  <span key={s.title} className="inline-flex items-center gap-2">
+                    <span>{s.title}</span>
+                    {i < STEPS.length - 1 && <ArrowRight size={15} className="text-violet-soft" />}
+                  </span>
+                ))}
+              </div>
+              <p className="mt-2 text-sm leading-relaxed text-mist">
+                Everything else in ForgePact exists to support this flow and the
+                payment ecosystem around it.
+              </p>
+            </div>
           </div>
 
           {latest && (
@@ -189,11 +221,11 @@ export default function Landing({ go }: { go: (route: string) => void }) {
       {/* How it works */}
       <section className="mx-auto max-w-6xl px-5 py-16">
         <SectionTitle
-          kicker="How it works"
-          title="Four steps, zero trust required"
+          kicker="The escrow flow"
+          title="Five steps, zero trust required"
           body="The classic freelance standoff — client wants the work first, freelancer wants payment first — disappears when the contract holds the money and both sides can see it."
         />
-        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
           {STEPS.map((s, i) => (
             <div key={s.title} className="card p-6">
               <div className="flex items-center justify-between">
@@ -201,6 +233,7 @@ export default function Landing({ go }: { go: (route: string) => void }) {
                 <span className="font-display text-sm font-bold text-mist/60">0{i + 1}</span>
               </div>
               <h3 className="mt-4 font-display text-base font-semibold">{s.title}</h3>
+              <div className="mt-1 text-[11px] font-semibold uppercase tracking-wider text-cyan">{s.actor}</div>
               <p className="mt-2 text-sm leading-relaxed text-mist">{s.body}</p>
             </div>
           ))}
@@ -286,7 +319,7 @@ export default function Landing({ go }: { go: (route: string) => void }) {
             ['1 · Connect', 'MetaMask or Rabby. The app adds the LitVM LiteForge network (chain 4441) for you.'],
             ['2 · Get zkLTC', 'Free from the official faucet — 0.05 zkLTC every 24 hours, no card, no purchase.'],
             ['3 · Create + fund', 'Pick a seller address, split the job into milestones, review the confirmation summary, lock the total.'],
-            ['4 · Watch it settle', 'Deliver, approve, claim, or refund — every step is a transaction you can open in the explorer.'],
+            ['4 · Deliver → Approve → Release', 'The seller delivers, the buyer approves, the contract releases. Every step is a transaction you can open in the explorer.'],
           ].map(([t, b]) => (
             <div key={t} className="card p-6">
               <h3 className="font-display text-base font-semibold">{t}</h3>
@@ -366,13 +399,13 @@ export default function Landing({ go }: { go: (route: string) => void }) {
           </div>
           {lang === 'id' ? (
             <div className="mt-4 space-y-3 text-sm leading-relaxed text-mist">
-              <p>ForgePact adalah escrow milestone untuk kerja freelance di LitVM. Klien mengunci pembayaran penuh di smart contract, freelancer menyerahkan hasil tahap demi tahap, dan tiap milestone yang disetujui langsung merilis bayarannya.</p>
+              <p>ForgePact adalah escrow milestone untuk kerja freelance di LitVM, dengan satu alur utama: Create agreement → Fund → Deliver → Approve → Release. Klien mengunci pembayaran penuh di smart contract, freelancer menyerahkan hasil tahap demi tahap, dan tiap milestone yang disetujui langsung merilis bayarannya. Modul lain (DEX, launchpad, invoice, faucet) hanya pendukung alur pembayaran ini.</p>
               <p>Klien diam setelah hasil diserahkan? Freelancer bisa claim sendiri setelah masa review lewat. Freelancer tidak menyerahkan hasil sampai deadline? Klien bisa refund. Kontraknya tidak punya owner atau admin — tidak ada yang bisa memindahkan dana di luar aturan yang disepakati.</p>
               <p>Coba gratis di testnet: sambungkan MetaMask/Rabby, ambil zkLTC gratis dari faucet resmi, buat agreement demo, dan lihat sendiri transaksinya di explorer.</p>
             </div>
           ) : (
             <div className="mt-4 space-y-3 text-sm leading-relaxed text-mist">
-              <p>ForgePact is milestone escrow for freelance work on LitVM. The client locks the full payment in a smart contract, the freelancer delivers stage by stage, and each approved milestone releases its payment immediately.</p>
+              <p>ForgePact is milestone escrow for freelance work on LitVM, built around one flow: Create agreement → Fund → Deliver → Approve → Release. The client locks the full payment in a smart contract, the freelancer delivers stage by stage, and each approved milestone releases its payment immediately. Every other module (DEX, launchpad, invoices, faucet) only supports this payment flow.</p>
               <p>Client goes silent after delivery? The freelancer claims directly once the review period passes. No delivery by the deadline? The client refunds. The contract has no owner and no admin — nobody can move funds outside the agreed rules.</p>
               <p>Try it free on testnet: connect MetaMask or Rabby, get free zkLTC from the official faucet, create a demo agreement, and watch the transactions land in the explorer.</p>
             </div>
@@ -380,42 +413,31 @@ export default function Landing({ go }: { go: (route: string) => void }) {
         </div>
       </section>
 
-      {/* The suite around the escrow */}
+      {/* Supporting modules — deliberately smaller than the escrow flow */}
       <section className="mx-auto max-w-6xl px-5 py-16">
         <SectionTitle
-          kicker="One escrow, a full suite around it"
-          title="Escrow stays the core. The rest is in the menu."
-          body="ForgePact started as milestone escrow and that is still the product. Around it sits a companion suite on the same chain — open the menu (top right) to reach everything."
+          kicker="Supporting modules"
+          title="Everything else serves the escrow flow"
+          body="Not separate products. Each module supports the Create → Fund → Deliver → Approve → Release flow or the payment ecosystem around it, and lives in the side menu — escrow keeps the main navigation."
         />
-        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {[
-            [ArrowLeftRight, 'Swap', 'ForgeDEX constant-product AMM. Trade zkLTC, Forge Token (FGE) and launchpad tokens with live quotes, price impact and slippage protection.', 'swap'],
-            [Droplets, 'Liquidity', 'Add LP to any pool and earn the 0.3% swap fee. LP positions are ERC-20 tokens you can withdraw any time.', 'liquidity'],
-            [Rocket, 'Launchpad', 'Launch a fixed-supply token and seed its first pool in one transaction, so it is tradeable immediately.', 'launchpad'],
-            [FileText, 'Invoices', 'Issue an on-chain invoice, share the payment link, and the payer funds a real escrow agreement.', 'invoice'],
-            [Users, 'Team splits + token escrow', 'Advanced escrow pays in any ERC-20 and divides a release across your team by percentage.', 'escrow-plus'],
-            [Gavel, 'Disputes with an arbiter', 'Name a neutral arbiter up front; if delivery is contested, they decide release or refund.', 'escrow-plus'],
-            [Repeat, 'Retainers', 'Recurring payments funded up front, claimed period by period, cancellable for future periods.', 'retainer'],
-            [Star, 'Reputation', 'A transparent score computed on-chain from completed agreements and paid milestones.', 'profile'],
-            [Award, 'Certificates', 'Mint an NFT proof-of-completion for settled agreements, metadata generated on-chain.', 'profile'],
-          ].map(([Icon, title, body, route]) => {
-            const I = Icon as typeof Menu;
-            return (
-              <button key={title as string} onClick={() => go(route as string)}
-                      className="card p-6 text-left transition hover:border-violet/40">
-                <I size={22} className="text-cyan" />
-                <h3 className="mt-4 font-display text-base font-semibold">{title as string}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-mist">{body as string}</p>
-                <span className="mt-3 inline-flex items-center gap-1 text-xs text-violet-soft">
-                  Open <ArrowRight size={12} />
-                </span>
-              </button>
-            );
-          })}
+        <div className="card mt-10 divide-y divide-line">
+          {SUPPORT.map(([Icon, title, body, route, cta]) => (
+            <button key={title} onClick={() => go(route)}
+                    className="flex w-full items-start gap-3.5 px-5 py-4 text-left transition hover:bg-panel2/60">
+              <Icon size={18} className="mt-0.5 shrink-0 text-cyan" />
+              <span className="min-w-0 flex-1">
+                <span className="block font-display text-sm font-semibold">{title}</span>
+                <span className="mt-0.5 block text-sm leading-relaxed text-mist">{body}</span>
+              </span>
+              <span className="mt-0.5 inline-flex shrink-0 items-center gap-1 text-xs text-violet-soft">
+                {cta} <ArrowRight size={12} />
+              </span>
+            </button>
+          ))}
         </div>
         <p className="mt-6 flex items-center gap-2 text-sm text-mist">
           <Menu size={15} className="text-violet-soft" />
-          Everything above also lives in the side menu — escrow keeps the main navigation.
+          All supporting modules also live in the side menu — the escrow flow is the product.
         </p>
       </section>
 

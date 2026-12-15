@@ -21,14 +21,14 @@ export default function Docs() {
       />
 
       <div className="mt-10 space-y-4">
-        <Block title="The payment lifecycle">
+        <Block title="The escrow flow: Create → Fund → Deliver → Approve → Release">
           <ol className="list-decimal space-y-2 pl-5">
             <li><strong className="text-fog">Create.</strong> The buyer defines the seller, title, scope, and 1–20 milestones. Each milestone has an amount, a delivery deadline, and a review period.</li>
             <li><strong className="text-fog">Fund.</strong> The buyer locks the exact total in escrow. Partial funding is impossible; the seller can verify the full amount is locked before starting.</li>
             <li><strong className="text-fog">Deliver.</strong> The seller marks a milestone delivered with a note — a link to the work, a commit, a file reference.</li>
-            <li><strong className="text-fog">Approve or wait.</strong> The buyer approves to release payment immediately. If the buyer stays silent past the review period, the seller claims directly.</li>
-            <li><strong className="text-fog">Refund.</strong> A milestone that passes its deadline undelivered can be refunded by the buyer. Delivered milestones can never be refunded.</li>
-            <li><strong className="text-fog">Withdraw.</strong> Released and refunded amounts collect in a withdrawable balance inside the contract (pull payment). One withdrawal moves everything to your wallet.</li>
+            <li><strong className="text-fog">Approve.</strong> The buyer approves to release payment immediately. If the buyer stays silent past the review period, the seller claims directly — approval by clock.</li>
+            <li><strong className="text-fog">Release.</strong> The milestone slice lands in the seller's withdrawable balance inside the contract (pull payment); one withdrawal moves everything to the seller's wallet.</li>
+            <li><strong className="text-fog">Safety exits.</strong> A milestone that passes its deadline undelivered can be refunded by the buyer. Delivered milestones can never be refunded.</li>
           </ol>
         </Block>
 
@@ -113,26 +113,27 @@ Agreement:  Created ──fund──▶ Active ──all settled──▶ Comple
           </ol>
         </Block>
 
-        <Block title="The companion suite">
+        <Block title="Supporting modules (they serve the escrow flow)">
           <p>
-            Escrow is the core product. Around it, on the same chain and reachable
-            from the side menu, sit companion contracts — each verified on the
-            explorer, each without an owner:
+            The escrow flow above is the product. The modules below are not
+            separate products: each one supports that flow or the payment
+            ecosystem around it, lives in the side menu, and is verified on the
+            explorer without an owner:
           </p>
           <ul className="list-disc space-y-2 pl-5">
-            <li><strong className="text-fog">ForgeDEX</strong> — constant-product AMM (factory, pairs, router), 0.3% fee to LPs, LP tokens per pool. Router{' '}
+            <li><strong className="text-fog">DEX &amp; Liquidity (ForgeDEX)</strong> — payment-token liquidity so escrow proceeds in any token can be swapped into zkLTC; constant-product AMM (factory, pairs, router), 0.3% fee to LPs, LP tokens per pool. Router{' '}
               <a className="num text-violet-soft hover:underline" href={explorerAddr(SUITE.router) + '?tab=contract'} target="_blank" rel="noreferrer">{SUITE.router.slice(0, 10)}…</a>.
               Liquidity provision carries impermanent-loss risk.</li>
             <li><strong className="text-fog">Forge Token (FGE)</strong> — fixed-supply reference ERC-20, and <strong className="text-fog">WzkLTC</strong>, the 1:1 wrapped native asset used in pairs.</li>
-            <li><strong className="text-fog">ForgeLaunchpad</strong> — permissionless fixed-supply token launches with optional same-transaction pool seeding. Launched tokens are unaudited and can be worthless or malicious; nothing is vetted.</li>
-            <li><strong className="text-fog">ForgeEscrow V2</strong> — advanced escrow: ERC-20 denomination, team split payments by basis points, optional arbiter dispute resolution. The original escrow contract is unchanged.</li>
-            <li><strong className="text-fog">ForgeInvoice</strong> — on-chain invoices with shareable payment links; payment creates and funds a core escrow agreement, payer rights forwarded through the invoice contract.</li>
-            <li><strong className="text-fog">ForgeRetainer</strong> — recurring payments funded up front, claimed per period, future periods cancellable by the buyer.</li>
-            <li><strong className="text-fog">ForgeCertificate</strong> — ERC-721 proof-of-completion for settled agreements, metadata on-chain.</li>
-            <li><strong className="text-fog">ForgeReputation</strong> — read-only score from live escrow state: +25 completed as seller, +10 released milestone as seller, −15 refunded as seller, +5 milestone paid as buyer, floored at 0.</li>
+            <li><strong className="text-fog">Token Launchpad (ForgeLaunchpad)</strong> — a launched token can immediately pay an escrow agreement via multi-token escrow; permissionless fixed-supply launches with optional same-transaction pool seeding. Launched tokens are unaudited and can be worthless or malicious; nothing is vetted.</li>
+            <li><strong className="text-fog">Dispute &amp; Split (ForgeEscrow V2)</strong> — protection when the flow stalls and team releases, on top of advanced escrow: ERC-20 denomination, team split payments by basis points, optional arbiter dispute resolution. The original escrow contract is unchanged.</li>
+            <li><strong className="text-fog">Invoice &amp; Retainer (ForgeInvoice / ForgeRetainer)</strong> — other ways to start an escrow payment: on-chain invoices with shareable payment links; payment creates and funds a core escrow agreement, payer rights forwarded through the invoice contract.</li>
+            <li>Retainers are the recurring form: funded up front, claimed per period, future periods cancellable by the buyer.</li>
+            <li><strong className="text-fog">Reputation &amp; NFT (ForgeCertificate / ForgeReputation)</strong> — trust evidence from completed agreements: ERC-721 proof-of-completion for settled agreements, metadata on-chain.</li>
+            <li>The reputation score is read-only, computed from live escrow state: +25 completed as seller, +10 released milestone as seller, −15 refunded as seller, +5 milestone paid as buyer, floored at 0.</li>
           </ul>
           <p>
-            All suite contracts were tested live on LiteForge with real
+            Wallet &amp; Faucet support onboarding (embedded wallet, free zkLTC to try the flow). All supporting contracts were tested live on LiteForge with real
             transactions (swaps both directions, add/remove liquidity, token
             launch + trade, split release, both dispute outcomes, invoice
             payment, retainer claim, certificate mint). Results and tx hashes
