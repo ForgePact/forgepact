@@ -1,0 +1,59 @@
+# Security model
+
+ForgePact is testnet software and has **not been audited**. This document
+states what the contract does and does not guarantee.
+
+## Guarantees enforced by the contract
+
+- **No custodian.** The contract has no owner, no admin functions, no pause
+  switch, and no upgrade path. Escrowed funds move only by the milestone
+  rules below.
+- **Only the buyer** can fund, cancel (before funding), approve a milestone,
+  or refund an undelivered milestone past its deadline.
+- **Only the assigned seller** can mark a milestone delivered or claim it
+  after the review period.
+- **No early release.** A milestone cannot be paid before it is marked
+  delivered.
+- **No clawback of delivered work.** A delivered milestone cannot be
+  refunded, under any circumstances.
+- **No hostage-taking.** If the buyer does not respond within the review
+  period after delivery, the seller claims payment directly.
+- **Exact funding.** Agreements fund at exactly the agreed total — no
+  partial funding, no overpayment accounting.
+- **Pull payments.** Released and refunded amounts are credited to a
+  withdrawable balance; withdrawal follows checks-effects-interactions with
+  a reentrancy guard. A receiver that rejects transfers cannot block
+  settlement for anyone else.
+- **Accounting cannot drift.** Plain transfers to the contract revert; money
+  enters only through `fundAgreement` and leaves only through `withdraw`.
+- **Input validation.** Zero-address and self-dealing sellers, empty or
+  oversized titles/descriptions/notes, zero amounts, past deadlines,
+  out-of-range review periods, and milestone counts outside 1–20 all revert.
+
+## Assumptions and limitations
+
+- **Delivery is a claim, not proof.** The contract records that the seller
+  says work is delivered and where it can be inspected. Judging quality is
+  the buyer's responsibility during the review period. Choose review periods
+  long enough to actually inspect the work.
+- **Deadlines are mechanical.** A milestone delivered after its deadline can
+  still be refunded if the buyer acts first. Agree on realistic deadlines.
+- **No dispute arbitration.** There is deliberately no third-party judge.
+  The review-period claim and deadline refund are the entire dispute system.
+  Parties who need subjective arbitration should not use this contract.
+- **Key loss is final.** If a party loses their wallet key, their role in an
+  agreement cannot be reassigned.
+- **Testnet asset.** zkLTC on LitVM LiteForge is free testnet currency with
+  no monetary value. Do not deploy this contract to a value-bearing network
+  without an independent audit.
+
+## Testing
+
+`test/e2e_test.py` exercises the full lifecycle on the live testnet with two
+wallets and asserts that illegal transitions revert. See
+`deployments/test-results.json` for the latest run and transaction hashes.
+
+## Reporting
+
+Found an issue? Open a GitHub issue on this repository. Please do not test
+exploits against agreements you do not own.

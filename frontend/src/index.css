@@ -1,0 +1,42 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html { scroll-behavior: smooth; }
+body {
+  @apply bg-ink text-paper font-body antialiased;
+  background-image:
+    radial-gradient(1100px 520px at 85% -10%, rgba(124,108,240,0.13), transparent 60%),
+    radial-gradient(900px 480px at -10% 0%, rgba(45,212,191,0.07), transparent 55%);
+  background-attachment: fixed;
+}
+::selection { background: rgba(124,108,240,.45); }
+
+.card {
+  @apply bg-panel border border-line rounded-2xl shadow-card;
+}
+.input {
+  @apply w-full bg-navy/70 border border-line rounded-xl px-3.5 py-2.5 text-sm text-paper
+         placeholder:text-mist/50 outline-none transition
+         focus:border-violet/60 focus:ring-2 focus:ring-violet/25;
+}
+.label { @apply block text-[13px] font-medium text-fog mb-1.5; }
+.btn-primary {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl bg-violet px-5 py-2.5
+         text-sm font-semibold text-white transition hover:bg-violet-soft hover:text-ink
+         disabled:opacity-50 disabled:pointer-events-none focus-visible:outline-none
+         focus-visible:ring-2 focus-visible:ring-violet/60;
+}
+.btn-ghost {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl border border-line
+         bg-panel2/60 px-4 py-2.5 text-sm font-medium text-fog transition
+         hover:border-violet/40 hover:text-paper disabled:opacity-50
+         disabled:pointer-events-none focus-visible:outline-none
+         focus-visible:ring-2 focus-visible:ring-violet/50;
+}
+.chip {
+  @apply inline-flex items-center gap-1.5 rounded-full border border-line bg-navy/60
+         px-2.5 py-1 text-xs font-medium text-fog;
+}
+.hairline { @apply border-t border-line; }
+.num { @apply font-mono tabular-nums; }

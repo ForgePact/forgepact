@@ -1,0 +1,21 @@
+{
+  "passed": 29,
+  "failed": 1,
+  "txs": {
+    "createA": "0xeb56006aebd22449195303fae0ffa162e79c7a05b02ecd16dbe1d1fd5f1bc77b",
+    "fundA": "0x0c1d794a349a5758385cbff12d29b4eb3d793e22b2168bf749c34b6478d4f8d2",
+    "deliverA0": "0x9d090d6e84378181e47917346b6eb23438f01b9fd7dc488a3660d5b0bc14844f",
+    "approveA0": "0x6e8f7057283742fb35b244e504925b17a284b6abbbc8d9f0df390a6115b1ffc2",
+    "withdrawSeller": "0xdaf0f3fda3b7a708a1a7a07a60b9571355b1042b4e9aba4ecc1dd410f74c08dc",
+    "deliverA1": "0xbf1c3aa9b66ff717c4804c2ddc5d5266799b85de077b1e39d374d47f3826e4d1",
+    "claimA1": "0xb5fcc444e52ab0d02440c331c0d35d35db78e0f7ccc7e7ce53e24224ac393c86",
+    "withdrawSeller2": "0xe0c4c0d9578814e0589d540b8d8cc343290224c6dea1ade1df13f1fc7e67b6b6",
+    "createB": "0xc3b0f1745f6c3e6b277a4e0210d038d978bc5f1a92ec069ffcc77390828ab083",
+    "fundB": "0xff03aba481227d61bf7f129923006841deb938b5a092d476482c15ec55c5108f",
+    "refundB": "0xd1a74ddaed53f10eb0ac0ac0462d09de5f674ca1ca7dbdd93ed48d0b96a448fc",
+    "withdrawBuyer": "0x58fbc48009b4dfb801e186b010cf15c3456dddc7242766f532af1bc7e7f9d85e",
+    "createC": "0x4d033acd69e81174449e3911cb5f845b6efffc4d81dd3314a99f0c09c57c1cff",
+    "cancelC": "0x1b62127f38af6c15d9b37173baf6b31b55250dd917ec06d0ffd7c4a59c767e97"
+  },
+  "note": "29/30 assertions passed live; the 1 failure was a float-rounding bug in the test assertion (int(0.009*1e18) != 9000000000000000), contract value exact. Assertion fixed."
+}

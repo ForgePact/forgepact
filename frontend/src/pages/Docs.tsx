@@ -1,0 +1,90 @@
+import { CHAIN, CONTRACT, explorerAddr } from '../lib/chain';
+import { SectionTitle } from '../components/ui';
+
+function Block({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section className="card p-6">
+      <h3 className="font-display text-lg font-semibold">{title}</h3>
+      <div className="mt-3 space-y-3 text-sm leading-relaxed text-mist">{children}</div>
+    </section>
+  );
+}
+
+export default function Docs() {
+  return (
+    <div className="mx-auto max-w-4xl px-5 py-10">
+      <SectionTitle
+        kicker="Documentation"
+        title="How ForgePact works, in the open"
+        body="Everything below describes the deployed contract as it actually behaves. If the interface and this page ever disagree, the contract wins."
+      />
+
+      <div className="mt-10 space-y-4">
+        <Block title="The payment lifecycle">
+          <ol className="list-decimal space-y-2 pl-5">
+            <li><strong className="text-fog">Create.</strong> The buyer defines the seller, title, scope, and 1–20 milestones. Each milestone has an amount, a delivery deadline, and a review period.</li>
+            <li><strong className="text-fog">Fund.</strong> The buyer locks the exact total in escrow. Partial funding is impossible; the seller can verify the full amount is locked before starting.</li>
+            <li><strong className="text-fog">Deliver.</strong> The seller marks a milestone delivered with a note — a link to the work, a commit, a file reference.</li>
+            <li><strong className="text-fog">Approve or wait.</strong> The buyer approves to release payment immediately. If the buyer stays silent past the review period, the seller claims directly.</li>
+            <li><strong className="text-fog">Refund.</strong> A milestone that passes its deadline undelivered can be refunded by the buyer. Delivered milestones can never be refunded.</li>
+            <li><strong className="text-fog">Withdraw.</strong> Released and refunded amounts collect in a withdrawable balance inside the contract (pull payment). One withdrawal moves everything to your wallet.</li>
+          </ol>
+        </Block>
+
+        <Block title="Who can do what">
+          <ul className="list-disc space-y-2 pl-5">
+            <li>Only the buyer can fund, cancel (before funding), approve, or refund.</li>
+            <li>Only the assigned seller can mark delivery or claim after the review period.</li>
+            <li>Nobody can release a milestone before delivery, refund a delivered milestone, or withdraw another user's balance.</li>
+            <li>The contract has no owner and no admin functions. There is no pause switch and no upgrade path — the rules you fund under are the rules that settle.</li>
+          </ul>
+        </Block>
+
+        <Block title="Contract architecture">
+          <p>
+            A single Solidity contract, <span className="num text-fog">ForgePact</span>, deployed on{' '}
+            {CHAIN.name} (chain {CHAIN.id}) at{' '}
+            <a className="num text-violet-soft hover:underline break-all" href={explorerAddr(CONTRACT)} target="_blank" rel="noreferrer">
+              {CONTRACT}
+            </a>.
+          </p>
+          <ul className="list-disc space-y-2 pl-5">
+            <li>Agreements and milestones are stored on-chain; per-user indexes power the dashboard without an off-chain database.</li>
+            <li>Payments use the pull pattern with checks-effects-interactions and a reentrancy guard, so a receiver that rejects transfers cannot block settlement.</li>
+            <li>Platform statistics (volume, released, refunded, completed milestones) are maintained incrementally and read by this interface directly — no indexer, no invented numbers.</li>
+            <li>Every state change emits an event; the Activity feed is those events, each linked to its transaction.</li>
+            <li>Plain transfers to the contract revert. Money only enters through funding, so accounting cannot drift.</li>
+          </ul>
+        </Block>
+
+        <Block title="Security assumptions and limits">
+          <ul className="list-disc space-y-2 pl-5">
+            <li><strong className="text-fog">Not audited.</strong> This is a testnet deployment. The test suite covers the full lifecycle and illegal transitions, but that is not a substitute for an audit.</li>
+            <li><strong className="text-fog">Delivery is a claim, not proof.</strong> The contract records that the seller says work is delivered and where. Judging quality is the buyer's job during the review period — choose review periods long enough to actually inspect the work.</li>
+            <li><strong className="text-fog">Deadlines are mechanical.</strong> A seller who delivers one minute after the deadline can still be refunded if the buyer acts first. Agree on realistic deadlines.</li>
+            <li><strong className="text-fog">Testnet asset.</strong> zkLTC on LiteForge is free from the faucet and has no monetary value. Nothing here is financial advice.</li>
+          </ul>
+        </Block>
+
+        <Block title="Using ForgePact">
+          <ol className="list-decimal space-y-2 pl-5">
+            <li>Install MetaMask or Rabby and connect. The app will add the LitVM LiteForge network for you.</li>
+            <li>Get free zkLTC from the <a className="text-violet-soft hover:underline" href={CHAIN.faucet} target="_blank" rel="noreferrer">LiteForge faucet</a> (0.05 zkLTC every 24 hours).</li>
+            <li>As a buyer: create an agreement with the seller's address, fund it, then approve milestones as work arrives.</li>
+            <li>As a seller: watch My Agreements for work assigned to you, deliver with a clear note, and withdraw released funds from your profile.</li>
+          </ol>
+        </Block>
+
+        <Block title="Why LitVM">
+          <p>
+            Litecoin has been securing value with proof of work since 2011. LitVM
+            makes that hard money programmable as zkLTC inside an EVM environment,
+            with fees low enough that escrowing a single design milestone is
+            economical. ForgePact is built for that world: agreements settled in an
+            asset neither party has to take on faith.
+          </p>
+        </Block>
+      </div>
+    </div>
+  );
+}
