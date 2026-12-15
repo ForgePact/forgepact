@@ -10,11 +10,8 @@ import { TxState, useWallet } from '../lib/wallet';
 export function Logo({ size = 34 }: { size?: number }) {
   return (
     <span className="inline-flex items-center gap-2.5">
-      <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden>
-        <rect width="32" height="32" rx="8" fill="#121b31" stroke="rgba(148,163,199,.35)" />
-        <path d="M10 22V10h9v3.4h-5.4v2.4h4.6v3.3h-4.6V22z" fill="#eef1f8" />
-        <circle cx="22.5" cy="21.5" r="2.6" fill="#2dd4bf" />
-      </svg>
+      <img src="./logo.png" alt="" width={size} height={size}
+           className="rounded-[22%] object-cover" style={{ width: size, height: size }} />
       <span className="font-display text-lg font-bold tracking-tight">
         Forge<span className="text-violet-soft">Pact</span>
       </span>

@@ -1,3 +1,5 @@
+<p align="center"><img src="brand/forgepact-logo-512.png" alt="ForgePact logo" width="160" /></p>
+
 # ForgePact
 
 **Milestone escrow for freelance work, settled in zkLTC on LitVM.**

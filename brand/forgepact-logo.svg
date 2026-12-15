@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#0B1026"/>
+  <!-- P (violet): stem + bowl -->
+  <path d="M240 382 V130 h56 a78 78 0 0 1 0 156 h-56" fill="none" stroke="#8B7CF6" stroke-width="56"/>
+  <!-- F (white) interlocking over P -->
+  <path d="M150 382 V130 h170 v56 H206 v42 h82 v52 h-82 v102 z" fill="#E8ECF8"/>
+  <!-- cyan dot -->
+  <circle cx="350" cy="350" r="28" fill="#2DD4E8"/>
+</svg>
